@@ -1,0 +1,10 @@
+# .github/metadata.yaml
+description: "Type-safe email composition with an HTML DSL for Swift."
+topics:
+  - compositions
+  - email
+  - html
+homepage: "https://rule.codes"
+readme:
+  family: E
+layer: compositions
