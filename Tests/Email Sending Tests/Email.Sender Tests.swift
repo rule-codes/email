@@ -1,6 +1,5 @@
-import EmailAddress_Standard
+import Email
 import Email_Sending
-import Email_Standard
 import Email_Test_Support
 import RFC_5322
 import Testing
@@ -20,8 +19,8 @@ extension `Email.Sender Tests` {
 
         static func letter(_ subject: Swift.String) throws -> Email {
             try Email(
-                to: [EmailAddress("person@example.com")],
-                from: EmailAddress("sender@example.com"),
+                to: [Email.Address("person@example.com")],
+                from: Email.Address("sender@example.com"),
                 subject: subject,
                 text: "Hello.",
                 date: IETF.RFC.`5322`.DateTime(secondsSinceEpoch: 1_609_459_200)

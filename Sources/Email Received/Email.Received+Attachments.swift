@@ -1,6 +1,6 @@
 #if EmailReceived
     import Byte
-    public import Email_Standard
+    public import Email
     import RFC_2045
     import RFC_2046
     import RFC_2183

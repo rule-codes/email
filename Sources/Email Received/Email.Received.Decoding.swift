@@ -1,5 +1,5 @@
 #if EmailReceived
-    import Email_Standard
+    import Email
 
     extension Email.Received {
 

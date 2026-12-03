@@ -1,5 +1,5 @@
 #if EmailReceived
-    public import Email_Standard
+    public import Email
     public import RFC_2046
 
     extension Email {

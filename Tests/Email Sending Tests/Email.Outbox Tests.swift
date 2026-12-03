@@ -1,7 +1,7 @@
 #if FileSystem
     import Email_Outbox
     import Email_Sending
-    import Email_Standard
+    import Email
     import File_System
     import File_System_Test_Support
     import Testing

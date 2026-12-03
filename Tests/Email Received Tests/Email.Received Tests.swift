@@ -1,7 +1,7 @@
 #if EmailReceived
     import Byte
     import Email_Received
-    import Email_Standard
+    import Email
     import RFC_2045
     import Testing
 

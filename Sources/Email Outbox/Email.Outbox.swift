@@ -1,6 +1,6 @@
 #if FileSystem
     public import Email_Sending
-    public import Email_Standard
+    public import Email
     public import File_System
     import RFC_5322
 

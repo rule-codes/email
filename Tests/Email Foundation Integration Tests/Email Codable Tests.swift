@@ -1,0 +1,49 @@
+import Foundation
+import RFC_2046
+import RFC_5322
+import RFC_6531
+import Testing
+
+@testable import Email
+import Email_Foundation_Integration
+
+@Suite
+struct `Email Codable` {
+
+    @Test
+    func `A text email survives a JSON round trip`() throws {
+        let email = try Email(
+            to: [Email.Address(rfc6531: try IETF.RFC.`6531`.Mailbox("recipient@example.com"))],
+            from: Email.Address(rfc6531: try IETF.RFC.`6531`.Mailbox("sender@example.com")),
+            subject: "Welcome!",
+            text: "Hello, World!",
+            date: IETF.RFC.`5322`.DateTime(secondsSinceEpoch: 1_609_459_200)
+        )
+
+        let encoded = try JSONEncoder().encode(email)
+        let decoded = try JSONDecoder().decode(Email.self, from: encoded)
+
+        #expect(decoded == email)
+    }
+
+    @Test
+    func `A multipart email survives a JSON round trip`() throws {
+        let multipart = try IETF.RFC.`2046`.Multipart.alternative(
+            textContent: "Plain text version",
+            htmlContent: "<p>HTML version</p>"
+        )
+
+        let email = try Email(
+            to: [Email.Address(rfc6531: try IETF.RFC.`6531`.Mailbox("recipient@example.com"))],
+            from: Email.Address(rfc6531: try IETF.RFC.`6531`.Mailbox("sender@example.com")),
+            date: IETF.RFC.`5322`.DateTime(secondsSinceEpoch: 1_609_459_200),
+            subject: "Newsletter",
+            body: .multipart(multipart)
+        )
+
+        let encoded = try JSONEncoder().encode(email)
+        let decoded = try JSONDecoder().decode(Email.self, from: encoded)
+
+        #expect(decoded == email)
+    }
+}
