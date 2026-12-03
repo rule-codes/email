@@ -1,5 +1,5 @@
 # .github/metadata.yaml
-description: "Type-safe email composition with an HTML DSL for Swift."
+description: "Email letters and addresses, and sending and reading them, for Swift."
 topics:
   - compositions
   - email
