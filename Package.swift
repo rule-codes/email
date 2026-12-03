@@ -19,6 +19,7 @@ let package = Package(
         .library(name: "Email Sending", targets: ["Email Sending"]),
         .library(name: "Email Outbox", targets: ["Email Outbox"]),
         .library(name: "Email Test Support", targets: ["Email Test Support"]),
+        .library(name: "Email JSON", targets: ["Email JSON"]),
     ],
     traits: [
         .trait(
@@ -28,6 +29,10 @@ let package = Package(
         .trait(
             name: "FileSystem",
             description: "Email Outbox, over file-system"
+        ),
+        .trait(
+            name: "JSON",
+            description: "Email JSON: Email.Address as a JSON string, over json"
         ),
     ],
     dependencies: [
@@ -48,6 +53,8 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/ietf-rfc-6531", branch: "main", traits: ["RFC_2822"]),
         .package(url: "https://github.com/rule-codes/whatwg-encoding", branch: "main"),
         .package(url: "https://github.com/rule-codes/file-system", branch: "main"),
+        .package(url: "https://github.com/rule-codes/json", branch: "main"),
+        .package(url: "https://github.com/rule-codes/either", branch: "main"),
     ],
     targets: [
         .target(
@@ -126,6 +133,15 @@ let package = Package(
             ]
         ),
         .target(
+            name: "Email JSON",
+            dependencies: [
+                .target(name: "Email"),
+                .product(name: "Either", package: "either"),
+                .product(name: "JSON", package: "json"),
+                .product(name: "RFC 6531", package: "ietf-rfc-6531"),
+            ]
+        ),
+        .target(
             name: "Email Test Support",
             dependencies: [
                 .target(name: "Email Sending")
@@ -194,6 +210,16 @@ let package = Package(
                     package: "file-system",
                     condition: .when(traits: ["FileSystem"])
                 ),
+            ]
+        ),
+        .testTarget(
+            name: "Email JSON Tests",
+            dependencies: [
+                .target(name: "Email"),
+                .target(name: "Email JSON"),
+                .product(name: "Either", package: "either"),
+                .product(name: "JSON", package: "json"),
+                .product(name: "RFC 6531", package: "ietf-rfc-6531"),
             ]
         ),
     ],
