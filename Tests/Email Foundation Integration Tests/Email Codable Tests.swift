@@ -1,3 +1,4 @@
+import Email_Foundation_Integration
 import Foundation
 import RFC_2046
 import RFC_5322
@@ -5,7 +6,6 @@ import RFC_6531
 import Testing
 
 @testable import Email
-import Email_Foundation_Integration
 
 @Suite
 struct `Email Codable` {

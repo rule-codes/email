@@ -26,6 +26,7 @@
                 switch segment {
                 case .text(let octets):
                     raw(octets)
+
                 case .word(let word):
                     Self.word(word)
                 }

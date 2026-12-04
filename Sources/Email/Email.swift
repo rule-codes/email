@@ -48,15 +48,6 @@ public struct Email: Hashable, Sendable, CustomDebugStringConvertible {
         self.body = body
         self.additionalHeaders = additionalHeaders
     }
-
-    public var allHeaders: [IETF.RFC.`5322`.Header] {
-        var result = additionalHeaders
-        result[.contentType] = IETF.RFC.`5322`.Header.Value(rawValue: body.contentType.description)
-        if let encoding = body.transferEncoding {
-            result[.contentTransferEncoding] = IETF.RFC.`5322`.Header.Value(rawValue: encoding.description)
-        }
-        return result
-    }
 }
 
 extension Email {
@@ -242,5 +233,17 @@ extension Email {
         parts.append("Subject: \"\(subject)\"")
 
         return parts.joined(separator: " ")
+    }
+}
+
+extension Email {
+
+    public var allHeaders: [IETF.RFC.`5322`.Header] {
+        var result = additionalHeaders
+        result[.contentType] = IETF.RFC.`5322`.Header.Value(rawValue: body.contentType.description)
+        if let encoding = body.transferEncoding {
+            result[.contentTransferEncoding] = IETF.RFC.`5322`.Header.Value(rawValue: encoding.description)
+        }
+        return result
     }
 }

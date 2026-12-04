@@ -1,10 +1,10 @@
+import Email_Foundation_Integration
 import Foundation
 import RFC_1123
 import RFC_6531
 import Testing
 
 @testable import Email
-import Email_Foundation_Integration
 
 @Suite
 struct `EmailAddress Foundation Integration Tests` {
