@@ -7,7 +7,7 @@ import Testing
 @testable import Email
 
 @Suite
-struct `EmailAddress Foundation Integration Tests` {
+struct `Foundation Tests` {
 
     @Test
     func `an email address round-trips through JSON`() throws {

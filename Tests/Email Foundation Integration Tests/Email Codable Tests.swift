@@ -8,7 +8,7 @@ import Testing
 @testable import Email
 
 @Suite
-struct `Email Codable` {
+struct `Codable Tests` {
 
     @Test
     func `A text email survives a JSON round trip`() throws {

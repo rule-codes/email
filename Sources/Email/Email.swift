@@ -1,6 +1,5 @@
-public import Byte
-public import RFC_2045
-public import RFC_2046
+import RFC_2045
+import RFC_2046
 public import RFC_5322
 
 public struct Email: Hashable, Sendable, CustomDebugStringConvertible {
@@ -47,106 +46,6 @@ public struct Email: Hashable, Sendable, CustomDebugStringConvertible {
         self.subject = String(subject)
         self.body = body
         self.additionalHeaders = additionalHeaders
-    }
-}
-
-extension Email {
-
-    public enum Error: Swift::Error, Hashable, Sendable {
-
-        case emptyRecipients
-
-        case multipart(IETF.RFC.`2046`.Multipart.Error)
-    }
-}
-
-extension Email.Error: CustomStringConvertible {
-    public var description: String {
-        switch self {
-        case .emptyRecipients:
-            return "Email must have at least one recipient in the 'to' field"
-
-        case .multipart(let error):
-            return "Failed to construct multipart body: \(error)"
-        }
-    }
-}
-
-extension Email {
-
-    public enum Body: Hashable, Sendable {
-
-        case text([Byte], charset: IETF.RFC.`2045`.Charset)
-
-        case html([Byte], charset: IETF.RFC.`2045`.Charset)
-
-        case multipart(IETF.RFC.`2046`.Multipart)
-
-        public var contentType: IETF.RFC.`2045`.ContentType {
-            switch self {
-            case .text(_, let charset):
-                return IETF.RFC.`2045`.ContentType(
-                    __unchecked: (),
-                    type: "text",
-                    subtype: "plain",
-                    parameters: [.charset: charset.rawValue]
-                )
-
-            case .html(_, let charset):
-                return IETF.RFC.`2045`.ContentType(
-                    __unchecked: (),
-                    type: "text",
-                    subtype: "html",
-                    parameters: [.charset: charset.rawValue]
-                )
-
-            case .multipart(let multipart):
-                return multipart.contentType
-            }
-        }
-
-        /// `7bit` when every byte of a text or HTML body is ASCII, `8bit` otherwise.
-        public var transferEncoding: IETF.RFC.`2045`.ContentTransferEncoding? {
-            switch self {
-            case .text(let bytes, _), .html(let bytes, _):
-                return bytes.allSatisfy { $0.bitPattern < 0x80 } ? .sevenBit : .eightBit
-
-            case .multipart:
-                return nil
-            }
-        }
-    }
-}
-
-extension Email.Body {
-
-    public static func text(
-        _ content: some StringProtocol,
-        charset: IETF.RFC.`2045`.Charset = .utf8
-    ) -> Self {
-        .text(content.utf8.map(Byte.init(bitPattern:)), charset: charset)
-    }
-
-    public static func html(
-        _ content: some StringProtocol,
-        charset: IETF.RFC.`2045`.Charset = .utf8
-    ) -> Self {
-        .html(content.utf8.map(Byte.init(bitPattern:)), charset: charset)
-    }
-
-    public static func textData(_ content: [Byte], charset: IETF.RFC.`2045`.Charset = .utf8) -> Self {
-        .text(content, charset: charset)
-    }
-
-    public static func htmlData(_ content: [Byte], charset: IETF.RFC.`2045`.Charset = .utf8) -> Self {
-        .html(content, charset: charset)
-    }
-}
-
-extension Email.Body: ExpressibleByStringLiteral {
-
-    public init(stringLiteral value: String) {
-        self = .text(value)
     }
 }
 
@@ -238,11 +137,11 @@ extension Email {
 
 extension Email {
 
+    @available(*, deprecated, message: "use additionalHeaders with each field of body.headers set over it")
     public var allHeaders: [IETF.RFC.`5322`.Header] {
         var result = additionalHeaders
-        result[.contentType] = IETF.RFC.`5322`.Header.Value(rawValue: body.contentType.description)
-        if let encoding = body.transferEncoding {
-            result[.contentTransferEncoding] = IETF.RFC.`5322`.Header.Value(rawValue: encoding.description)
+        body.headers.forEach { field in
+            result[field.name] = field.value
         }
         return result
     }

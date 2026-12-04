@@ -99,11 +99,7 @@ let package = Package(
                 .product(name: "RFC 2183", package: "ietf-rfc-2183"),
                 .product(name: "RFC 2231", package: "ietf-rfc-2231"),
                 .product(name: "RFC 5322", package: "ietf-rfc-5322"),
-                .product(
-                    name: "WHATWG Encoding",
-                    package: "whatwg-encoding",
-                    condition: .when(traits: ["EmailReceived"])
-                ),
+                .product(name: "WHATWG Encoding", package: "whatwg-encoding"),
             ]
         ),
         .target(
@@ -125,11 +121,7 @@ let package = Package(
                 .target(name: "Email Sending"),
                 .target(name: "Email"),
                 .product(name: "RFC 5322", package: "ietf-rfc-5322"),
-                .product(
-                    name: "File System",
-                    package: "file-system",
-                    condition: .when(traits: ["FileSystem"])
-                ),
+                .product(name: "File System", package: "file-system"),
             ]
         ),
         .target(
@@ -200,16 +192,8 @@ let package = Package(
                 .target(name: "Email Test Support"),
                 .target(name: "Email"),
                 .product(name: "RFC 5322", package: "ietf-rfc-5322"),
-                .product(
-                    name: "File System",
-                    package: "file-system",
-                    condition: .when(traits: ["FileSystem"])
-                ),
-                .product(
-                    name: "File System Test Support",
-                    package: "file-system",
-                    condition: .when(traits: ["FileSystem"])
-                ),
+                .product(name: "File System", package: "file-system"),
+                .product(name: "File System Test Support", package: "file-system"),
             ]
         ),
         .testTarget(

@@ -28,7 +28,7 @@
         @discardableResult
         public func write(_ letter: Email) throws(Email.Undelivered) -> File.Path {
             let message: IETF.RFC.`5322`.Message
-            do throws(Email.ConversionError) {
+            do throws(Email.Conversion.Error) {
                 message = try IETF.RFC.`5322`.Message(from: letter)
             } catch {
                 throw Email.Undelivered("The letter is not a valid message: \(error)")

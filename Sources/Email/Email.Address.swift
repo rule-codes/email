@@ -1,8 +1,10 @@
 public import Domain
 public import RFC_1123
+public import RFC_2822
 public import RFC_5321
 public import RFC_5322
 public import RFC_6531
+import RFC_6531_RFC_2822
 
 extension Email {
 
@@ -78,23 +80,6 @@ extension Email.Address {
     }
 }
 
-extension Email.Address {
-
-    public enum Error: Swift::Error, Sendable, Equatable {
-        case rfc6531(IETF.RFC.`6531`.Mailbox.Error)
-    }
-}
-
-extension Email.Address.Error: CustomStringConvertible {
-
-    public var description: String {
-        switch self {
-        case .rfc6531(let error):
-            "Not representable as an RFC 6531 mailbox: \(error)"
-        }
-    }
-}
-
 extension Email.Address: CustomStringConvertible {
 
     public var description: String { canonical.description }
@@ -121,3 +106,49 @@ extension Email.Address {
         }
     }
 #endif
+
+extension Email.Address {
+
+    public init(_ addrSpec: IETF.RFC.`2822`.AddrSpec) throws(Error) {
+        let mailbox: IETF.RFC.`6531`.Mailbox
+        do throws(IETF.RFC.`6531`.Mailbox.Error) {
+            mailbox = try IETF.RFC.`6531`.Mailbox(addrSpec)
+        } catch {
+            throw .rfc6531(error)
+        }
+        self.init(canonical: mailbox)
+    }
+}
+
+extension Email.Address {
+
+    public init(rfc5321: IETF.RFC.`5321`.EmailAddress) throws(Error) {
+        let mailbox: IETF.RFC.`6531`.Mailbox
+        do throws(IETF.RFC.`6531`.Mailbox.Error) {
+            mailbox = try IETF.RFC.`6531`.Mailbox(rfc5321)
+        } catch {
+            throw .rfc6531(error)
+        }
+        self.init(canonical: mailbox)
+    }
+}
+
+extension Email.Address {
+
+    public init(rfc5322: IETF.RFC.`5322`.Mailbox) throws(Error) {
+        let mailbox: IETF.RFC.`6531`.Mailbox
+        do throws(IETF.RFC.`6531`.Mailbox.Error) {
+            mailbox = try IETF.RFC.`6531`.Mailbox(rfc5322)
+        } catch {
+            throw .rfc6531(error)
+        }
+        self.init(canonical: mailbox)
+    }
+}
+
+extension Email.Address {
+
+    public init(rfc6531: IETF.RFC.`6531`.Mailbox) {
+        self.init(canonical: rfc6531)
+    }
+}

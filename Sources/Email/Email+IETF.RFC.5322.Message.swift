@@ -4,27 +4,13 @@ import RFC_2045
 import RFC_2046
 import RFC_4648
 public import RFC_5322
-public import RFC_6531
-
-extension Email {
-
-    public enum ConversionError: Swift::Error, Sendable {
-
-        case address(IETF.RFC.`6531`.Mailbox.ConversionError)
-
-        case header(IETF.RFC.`5322`.Header.Value.Error)
-
-        case message(IETF.RFC.`5322`.Message.Error)
-
-        case messageID(IETF.RFC.`5322`.Message.ID.Error)
-    }
-}
+import RFC_6531
 
 extension IETF.RFC.`5322`.Message {
 
     /// Converts an email to a message. A `Message-ID` among the email's additional headers becomes
     /// the message's ID; without one, a random ID at the sender's domain is generated.
-    public init(from email: Email) throws(Email.ConversionError) {
+    public init(from email: Email) throws(Email.Conversion.Error) {
 
         let from: IETF.RFC.`5322`.Mailbox
         let to: [IETF.RFC.`5322`.Mailbox]
@@ -81,7 +67,7 @@ extension IETF.RFC.`5322`.Message {
 
         var additionalHeaders = email.additionalHeaders.filter { $0.name != .messageId }
 
-        do {
+        do throws(IETF.RFC.`5322`.Header.Value.Error) {
             let contentTypeValue = try IETF.RFC.`5322`.Header.Value(
                 email.body.contentType.description
             )
@@ -98,7 +84,7 @@ extension IETF.RFC.`5322`.Message {
             throw .header(error)
         }
 
-        do {
+        do throws(IETF.RFC.`5322`.Message.Error) {
             try self.init(
                 from: from,
                 to: to,
@@ -113,19 +99,6 @@ extension IETF.RFC.`5322`.Message {
             )
         } catch {
             throw .message(error)
-        }
-    }
-}
-
-extension Email.Body {
-
-    fileprivate var bytes: [Byte] {
-        switch self {
-        case .text(let bytes, _), .html(let bytes, _):
-            return bytes
-
-        case .multipart(let multipart):
-            return [Byte](multipart)
         }
     }
 }
