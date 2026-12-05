@@ -67,7 +67,7 @@ let package = Package(
                 .product(name: "RFC 2045", package: "ietf-rfc-2045"),
                 .product(name: "RFC 2046", package: "ietf-rfc-2046"),
                 .product(name: "RFC 2822", package: "ietf-rfc-2822"),
-                .product(name: "RFC 4648", package: "ietf-rfc-4648"),
+                .product(name: "IETF RFC 4648", package: "ietf-rfc-4648"),
                 .product(name: "RFC 5321", package: "ietf-rfc-5321"),
                 .product(name: "RFC 5322", package: "ietf-rfc-5322"),
                 .product(name: "RFC 6531", package: "ietf-rfc-6531"),

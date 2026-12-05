@@ -2,7 +2,7 @@ import ASCII
 import Byte
 import RFC_2045
 import RFC_2046
-import RFC_4648
+import IETF_RFC_4648
 public import RFC_5322
 public import RFC_6531
 
@@ -69,7 +69,7 @@ extension IETF.RFC.`5322`.Message {
                 messageId = try IETF.RFC.`5322`.Message.ID(supplied.rawValue)
             } else {
                 let randomBytes = (0..<16).map { _ in Byte(bitPattern: UInt8.random(in: 0...255)) }
-                let hexBytes: [ASCII.Code] = IETF.RFC.`4648`.Base16.encode(randomBytes, uppercase: false)
+                let hexBytes: [ASCII.Code] = IETF.RFC.`4648`.Base16.encode(randomBytes, case: .lower)
                 let uniqueId = String(decoding: hexBytes.lazy.map(\.underlying), as: UTF8.self)
                 messageId = try IETF.RFC.`5322`.Message.ID(uniqueId: uniqueId, domain: from.domain)
             }
