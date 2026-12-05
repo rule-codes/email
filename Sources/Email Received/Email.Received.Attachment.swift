@@ -1,7 +1,7 @@
 #if EmailReceived
     public import Byte
     public import Email
-    public import RFC_2045
+    public import IETF_RFC_2045
 
     extension Email.Received {
 

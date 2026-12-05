@@ -1,4 +1,4 @@
-public import RFC_6531
+public import IETF_RFC_6531
 
 extension IETF.RFC.`6531`.Mailbox {
 

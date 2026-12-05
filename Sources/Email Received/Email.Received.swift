@@ -1,11 +1,11 @@
 #if EmailReceived
     public import Byte
     public import Email
-    import RFC_2045
-    public import RFC_2046
-    import RFC_2183
-    import RFC_2231
-    import RFC_5322
+    import IETF_RFC_2045
+    public import IETF_RFC_2046
+    import IETF_RFC_2183
+    import IETF_RFC_2231
+    import IETF_RFC_5322
 
     extension Email {
 

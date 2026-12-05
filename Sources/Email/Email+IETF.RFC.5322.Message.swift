@@ -1,10 +1,10 @@
 import ASCII
 import Byte
-import RFC_2045
-import RFC_2046
+import IETF_RFC_2045
+import IETF_RFC_2046
 import IETF_RFC_4648
-public import RFC_5322
-import RFC_6531
+public import IETF_RFC_5322
+import IETF_RFC_6531
 
 extension IETF.RFC.`5322`.Message {
 

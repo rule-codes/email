@@ -1,5 +1,5 @@
-public import RFC_5322
-public import RFC_6531
+public import IETF_RFC_5322
+public import IETF_RFC_6531
 
 extension Email.Conversion {
 

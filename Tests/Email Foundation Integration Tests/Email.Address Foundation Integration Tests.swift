@@ -1,7 +1,7 @@
 import Email_Foundation_Integration
 import Foundation
-import RFC_1123
-import RFC_6531
+import IETF_RFC_1123
+import IETF_RFC_6531
 import Testing
 
 @testable import Email

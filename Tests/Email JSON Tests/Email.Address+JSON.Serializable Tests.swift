@@ -3,7 +3,7 @@
     import Email
     import JSON
     import Email_JSON
-    import RFC_6531
+    import IETF_RFC_6531
     import Testing
 
     enum `Email Address JSON Tests` {}
@@ -16,23 +16,23 @@
             func `an address round-trips through a JSON string`() throws {
                 let address = try Email.Address("user@example.com")
                 #expect(address.json == JSON.string("user@example.com"))
-                #expect(address.jsonString() == "\"user@example.com\"")
-                #expect(try Email.Address(jsonString: address.jsonString()) == address)
+                #expect(address.json.serialize() == "\"user@example.com\"")
+                #expect(try Email.Address(jsonString: address.json.serialize()) == address)
                 #expect(try Email.Address(address.json) == address)
             }
 
             @Test
             func `an address with a display name round-trips through a JSON string`() throws {
                 let address = try Email.Address("Jane Doe <jane@example.com>")
-                #expect(try Email.Address(jsonString: address.jsonString()) == address)
+                #expect(try Email.Address(jsonString: address.json.serialize()) == address)
             }
 
             @Test
             func `addresses round-trip inside an array`() throws {
                 let addresses = [try Email.Address("a@example.com"), try Email.Address("b@example.org")]
-                #expect(try [Email.Address](jsonString: addresses.jsonString()) == addresses)
+                #expect(try [Email.Address](jsonString: addresses.json.serialize()) == addresses)
                 #expect(
-                    try [Email.Address].from(eventDecodingJsonBytes: addresses.jsonString().utf8.map(Byte.init(bitPattern:)))
+                    try [Email.Address].from(eventDecodingJsonBytes: addresses.json.serialize().utf8.map(Byte.init(bitPattern:)))
                         == addresses
                 )
             }

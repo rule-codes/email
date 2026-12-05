@@ -1,7 +1,7 @@
 import Email
 import Email_Sending
 import Email_Test_Support
-import RFC_5322
+import IETF_RFC_5322
 import Testing
 
 enum `Email.Sender Tests` {}

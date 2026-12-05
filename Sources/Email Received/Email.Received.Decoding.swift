@@ -2,9 +2,9 @@
     import ASCII
     import Byte
     import Email
-    import RFC_2045
-    import RFC_2047
-    import RFC_2231
+    import IETF_RFC_2045
+    import IETF_RFC_2047
+    import IETF_RFC_2231
     import WHATWG_Encoding
 
     extension Email.Received {

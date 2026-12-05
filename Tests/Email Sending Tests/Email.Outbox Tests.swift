@@ -44,7 +44,7 @@
 
         @Test func `the outbox creates its folder`() async throws {
             try await File.Directory.temporary { folder in
-                let inner = folder.path / File.Path.Component("Outbox") / File.Path.Component("Mail")
+                let inner = try folder.path / File.Path.Component("Outbox") / File.Path.Component("Mail")
                 try await Email.Outbox(folder: inner).send(`Email.Sender Tests`.Test.letter("First"))
                 #expect(try `Email.Sender Tests`.Test.names(in: File.Directory(inner)) == ["Letter.eml"])
             }
@@ -52,7 +52,7 @@
 
         @Test func `the outbox does not overwrite a file that is already there`() async throws {
             try await File.Directory.temporary { folder in
-                let existing = folder.path / File.Path.Component("Letter.eml")
+                let existing = try folder.path / File.Path.Component("Letter.eml")
                 try File(existing).write.atomic("kept")
                 try await Email.Outbox(folder: folder.path).send(`Email.Sender Tests`.Test.letter("First"))
                 #expect(try `Email.Sender Tests`.Test.names(in: folder) == ["Letter 2.eml", "Letter.eml"])

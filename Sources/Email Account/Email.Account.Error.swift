@@ -1,5 +1,5 @@
 public import Email
-public import RFC_6531
+public import IETF_RFC_6531
 
 extension Email.Account {
 

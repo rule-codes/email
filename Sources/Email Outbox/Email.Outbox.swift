@@ -2,7 +2,7 @@
     public import Email_Sending
     public import Email
     public import File_System
-    import RFC_5322
+    import IETF_RFC_5322
 
     extension Email {
 
@@ -37,7 +37,7 @@
             IETF.RFC.`5322`.Message.serialize(message, into: &bytes)
 
             do throws(File.System.Create.Directory.Error) {
-                try File.System.Create.Directory.create(at: folder, createIntermediates: true)
+                try File.System.Create.Directory.create(at: folder, intermediates: true ? .created : .required)
             } catch {
                 throw Email.Undelivered("The outbox folder \(folder) cannot be created: \(error)")
             }
@@ -46,7 +46,7 @@
             let options = File.System.Write.Atomic.Options(strategy: .noClobber)
             var number = 1
             while true {
-                let file = folder / name.numbered(number)
+                let file = folder / name.numbered(Cardinal(UInt(clamping: number)))
                 do throws(File.System.Write.Atomic.Error) {
                     try File.System.Write.Atomic.write(bytes.span, to: file, options: options)
                     return file

@@ -1,6 +1,6 @@
 public import Email
-import RFC_5322
-import RFC_5322_Foundation_Integration
+import IETF_RFC_5322
+import IETF_RFC_5322_Foundation_Integration
 
 extension Email: Encodable, Decodable {
 

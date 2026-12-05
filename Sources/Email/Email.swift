@@ -1,6 +1,6 @@
-import RFC_2045
-import RFC_2046
-public import RFC_5322
+import IETF_RFC_2045
+import IETF_RFC_2046
+public import IETF_RFC_5322
 
 public struct Email: Hashable, Sendable, CustomDebugStringConvertible {
 

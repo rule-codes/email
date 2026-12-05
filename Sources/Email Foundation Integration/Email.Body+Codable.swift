@@ -1,9 +1,9 @@
 import Byte
 public import Email
-import RFC_2045
-import RFC_2045_Foundation_Integration
-import RFC_2046
-import RFC_2046_Foundation_Integration
+import IETF_RFC_2045
+import IETF_RFC_2045_Foundation_Integration
+import IETF_RFC_2046
+import IETF_RFC_2046_Foundation_Integration
 
 extension Email.Body: Encodable, Decodable {
 

@@ -1,4 +1,4 @@
-public import RFC_2046
+public import IETF_RFC_2046
 
 extension Email {
 

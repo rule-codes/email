@@ -1,9 +1,9 @@
 import Domain
-import RFC_1123
-import RFC_2822
-import RFC_5321
-import RFC_5322
-import RFC_6531
+import IETF_RFC_1123
+import IETF_RFC_2822
+import IETF_RFC_5321
+import IETF_RFC_5322
+import IETF_RFC_6531
 import Testing
 
 @testable import Email

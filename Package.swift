@@ -63,15 +63,15 @@ let package = Package(
                 .product(name: "Domain", package: "domain"),
                 .product(name: "ASCII", package: "ascii"),
                 .product(name: "Byte", package: "byte"),
-                .product(name: "RFC 1123", package: "ietf-rfc-1123"),
-                .product(name: "RFC 2045", package: "ietf-rfc-2045"),
-                .product(name: "RFC 2046", package: "ietf-rfc-2046"),
-                .product(name: "RFC 2822", package: "ietf-rfc-2822"),
+                .product(name: "IETF RFC 1123", package: "ietf-rfc-1123"),
+                .product(name: "IETF RFC 2045", package: "ietf-rfc-2045"),
+                .product(name: "IETF RFC 2046", package: "ietf-rfc-2046"),
+                .product(name: "IETF RFC 2822", package: "ietf-rfc-2822"),
                 .product(name: "IETF RFC 4648", package: "ietf-rfc-4648"),
-                .product(name: "RFC 5321", package: "ietf-rfc-5321"),
-                .product(name: "RFC 5322", package: "ietf-rfc-5322"),
-                .product(name: "RFC 6531", package: "ietf-rfc-6531"),
-                .product(name: "RFC 6531 RFC 2822", package: "ietf-rfc-6531"),
+                .product(name: "IETF RFC 5321", package: "ietf-rfc-5321"),
+                .product(name: "IETF RFC 5322", package: "ietf-rfc-5322"),
+                .product(name: "IETF RFC 6531", package: "ietf-rfc-6531"),
+                .product(name: "IETF RFC 6531 RFC 2822", package: "ietf-rfc-6531"),
             ]
         ),
         .target(
@@ -79,12 +79,12 @@ let package = Package(
             dependencies: [
                 .target(name: "Email"),
                 .product(name: "Byte", package: "byte"),
-                .product(name: "RFC 2045", package: "ietf-rfc-2045"),
-                .product(name: "RFC 2045 Foundation Integration", package: "ietf-rfc-2045"),
-                .product(name: "RFC 2046", package: "ietf-rfc-2046"),
-                .product(name: "RFC 2046 Foundation Integration", package: "ietf-rfc-2046"),
-                .product(name: "RFC 5322", package: "ietf-rfc-5322"),
-                .product(name: "RFC 5322 Foundation Integration", package: "ietf-rfc-5322"),
+                .product(name: "IETF RFC 2045", package: "ietf-rfc-2045"),
+                .product(name: "IETF RFC 2045 Foundation Integration", package: "ietf-rfc-2045"),
+                .product(name: "IETF RFC 2046", package: "ietf-rfc-2046"),
+                .product(name: "IETF RFC 2046 Foundation Integration", package: "ietf-rfc-2046"),
+                .product(name: "IETF RFC 5322", package: "ietf-rfc-5322"),
+                .product(name: "IETF RFC 5322 Foundation Integration", package: "ietf-rfc-5322"),
             ]
         ),
         .target(
@@ -93,12 +93,12 @@ let package = Package(
                 .target(name: "Email"),
                 .product(name: "ASCII", package: "ascii"),
                 .product(name: "Byte", package: "byte"),
-                .product(name: "RFC 2045", package: "ietf-rfc-2045"),
-                .product(name: "RFC 2046", package: "ietf-rfc-2046"),
-                .product(name: "RFC 2047", package: "ietf-rfc-2047"),
-                .product(name: "RFC 2183", package: "ietf-rfc-2183"),
-                .product(name: "RFC 2231", package: "ietf-rfc-2231"),
-                .product(name: "RFC 5322", package: "ietf-rfc-5322"),
+                .product(name: "IETF RFC 2045", package: "ietf-rfc-2045"),
+                .product(name: "IETF RFC 2046", package: "ietf-rfc-2046"),
+                .product(name: "IETF RFC 2047", package: "ietf-rfc-2047"),
+                .product(name: "IETF RFC 2183", package: "ietf-rfc-2183"),
+                .product(name: "IETF RFC 2231", package: "ietf-rfc-2231"),
+                .product(name: "IETF RFC 5322", package: "ietf-rfc-5322"),
                 .product(name: "WHATWG Encoding", package: "whatwg-encoding"),
             ]
         ),
@@ -106,7 +106,7 @@ let package = Package(
             name: "Email Account",
             dependencies: [
                 .target(name: "Email"),
-                .product(name: "RFC 6531", package: "ietf-rfc-6531"),
+                .product(name: "IETF RFC 6531", package: "ietf-rfc-6531"),
             ]
         ),
         .target(
@@ -120,7 +120,7 @@ let package = Package(
             dependencies: [
                 .target(name: "Email Sending"),
                 .target(name: "Email"),
-                .product(name: "RFC 5322", package: "ietf-rfc-5322"),
+                .product(name: "IETF RFC 5322", package: "ietf-rfc-5322"),
                 .product(name: "File System", package: "file-system"),
             ]
         ),
@@ -130,7 +130,7 @@ let package = Package(
                 .target(name: "Email"),
                 .product(name: "Either", package: "either"),
                 .product(name: "JSON", package: "json"),
-                .product(name: "RFC 6531", package: "ietf-rfc-6531"),
+                .product(name: "IETF RFC 6531", package: "ietf-rfc-6531"),
             ]
         ),
         .target(
@@ -147,13 +147,13 @@ let package = Package(
                 .product(name: "Domain", package: "domain"),
                 .product(name: "Binary", package: "binary"),
                 .product(name: "Byte", package: "byte"),
-                .product(name: "RFC 1123", package: "ietf-rfc-1123"),
-                .product(name: "RFC 2045", package: "ietf-rfc-2045"),
-                .product(name: "RFC 2046", package: "ietf-rfc-2046"),
-                .product(name: "RFC 2822", package: "ietf-rfc-2822"),
-                .product(name: "RFC 5321", package: "ietf-rfc-5321"),
-                .product(name: "RFC 5322", package: "ietf-rfc-5322"),
-                .product(name: "RFC 6531", package: "ietf-rfc-6531"),
+                .product(name: "IETF RFC 1123", package: "ietf-rfc-1123"),
+                .product(name: "IETF RFC 2045", package: "ietf-rfc-2045"),
+                .product(name: "IETF RFC 2046", package: "ietf-rfc-2046"),
+                .product(name: "IETF RFC 2822", package: "ietf-rfc-2822"),
+                .product(name: "IETF RFC 5321", package: "ietf-rfc-5321"),
+                .product(name: "IETF RFC 5322", package: "ietf-rfc-5322"),
+                .product(name: "IETF RFC 6531", package: "ietf-rfc-6531"),
             ]
         ),
         .testTarget(
@@ -161,11 +161,11 @@ let package = Package(
             dependencies: [
                 .target(name: "Email"),
                 .target(name: "Email Foundation Integration"),
-                .product(name: "RFC 1123", package: "ietf-rfc-1123"),
-                .product(name: "RFC 2046", package: "ietf-rfc-2046"),
-                .product(name: "RFC 5322", package: "ietf-rfc-5322"),
-                .product(name: "RFC 6531", package: "ietf-rfc-6531"),
-                .product(name: "RFC 6531 Foundation Integration", package: "ietf-rfc-6531"),
+                .product(name: "IETF RFC 1123", package: "ietf-rfc-1123"),
+                .product(name: "IETF RFC 2046", package: "ietf-rfc-2046"),
+                .product(name: "IETF RFC 5322", package: "ietf-rfc-5322"),
+                .product(name: "IETF RFC 6531", package: "ietf-rfc-6531"),
+                .product(name: "IETF RFC 6531 Foundation Integration", package: "ietf-rfc-6531"),
             ]
         ),
         .testTarget(
@@ -174,7 +174,7 @@ let package = Package(
                 .target(name: "Email Received"),
                 .target(name: "Email"),
                 .product(name: "Byte", package: "byte"),
-                .product(name: "RFC 2045", package: "ietf-rfc-2045"),
+                .product(name: "IETF RFC 2045", package: "ietf-rfc-2045"),
             ]
         ),
         .testTarget(
@@ -191,7 +191,7 @@ let package = Package(
                 .target(name: "Email Outbox"),
                 .target(name: "Email Test Support"),
                 .target(name: "Email"),
-                .product(name: "RFC 5322", package: "ietf-rfc-5322"),
+                .product(name: "IETF RFC 5322", package: "ietf-rfc-5322"),
                 .product(name: "File System", package: "file-system"),
                 .product(name: "File System Test Support", package: "file-system"),
             ]
@@ -203,7 +203,7 @@ let package = Package(
                 .target(name: "Email JSON"),
                 .product(name: "Either", package: "either"),
                 .product(name: "JSON", package: "json"),
-                .product(name: "RFC 6531", package: "ietf-rfc-6531"),
+                .product(name: "IETF RFC 6531", package: "ietf-rfc-6531"),
             ]
         ),
     ],

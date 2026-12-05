@@ -2,7 +2,7 @@
     import Byte
     import Email_Received
     import Email
-    import RFC_2045
+    import IETF_RFC_2045
     import Testing
 
     enum `Email.Received Tests` {}

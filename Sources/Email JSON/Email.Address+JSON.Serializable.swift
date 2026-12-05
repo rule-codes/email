@@ -2,7 +2,7 @@
     public import Either
     public import Email
     public import JSON
-    public import RFC_6531
+    public import IETF_RFC_6531
 
     extension Email.Address {
 
@@ -40,7 +40,7 @@
 
         @inlinable
         public static func deserialize(
-            events: inout JSON.Span.EventStream
+            events: inout JSON.Span.Stream
         ) throws(JSON.Error) -> Email.Address {
             try validated(try String.deserialize(events: &events))
         }

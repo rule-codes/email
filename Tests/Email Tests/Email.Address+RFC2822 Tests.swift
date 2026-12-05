@@ -1,6 +1,6 @@
 import Domain
-import RFC_2822
-import RFC_6531
+import IETF_RFC_2822
+import IETF_RFC_6531
 import Testing
 
 @testable import Email

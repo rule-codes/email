@@ -1,7 +1,7 @@
 public import Byte
-public import RFC_2045
-public import RFC_2046
-public import RFC_5322
+public import IETF_RFC_2045
+public import IETF_RFC_2046
+public import IETF_RFC_5322
 
 extension Email {
 

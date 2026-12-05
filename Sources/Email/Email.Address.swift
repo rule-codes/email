@@ -1,10 +1,10 @@
 public import Domain
-public import RFC_1123
-public import RFC_2822
-public import RFC_5321
-public import RFC_5322
-public import RFC_6531
-import RFC_6531_RFC_2822
+public import IETF_RFC_1123
+public import IETF_RFC_2822
+public import IETF_RFC_5321
+public import IETF_RFC_5322
+public import IETF_RFC_6531
+import IETF_RFC_6531_RFC_2822
 
 extension Email {
 
