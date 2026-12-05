@@ -7,7 +7,7 @@ import Testing
 @testable import Email
 
 @Suite
-struct `README Verification` {
+struct `README Tests` {
 
     @Test
     func `Example from README: Simple HTML Email`() throws {

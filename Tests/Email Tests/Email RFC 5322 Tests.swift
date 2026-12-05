@@ -8,7 +8,7 @@ import Testing
 @testable import Email
 
 @Suite
-struct `Email to RFC 5322 Message Conversion` {
+struct `Conversion Tests` {
 
     @Test
     func `Convert simple text email to RFC 5322 Message`() throws {
@@ -174,7 +174,7 @@ struct `Email to RFC 5322 Message Conversion` {
             ]
         )
 
-        #expect(throws: Email.ConversionError.self) {
+        #expect(throws: Email.Conversion.Error.self) {
             try IETF.RFC.`5322`.Message(from: email)
         }
     }

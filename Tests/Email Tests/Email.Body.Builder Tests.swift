@@ -1,18 +1,9 @@
-//
-//  StringBuilderTests.swift
-//  swift-email
-//
-//  Covers the surviving Email surface after the 2026-07-12 parking (see
-//  Parked/Email/README.md): the inlined StringBuilder that replaced the
-//  retired coenttb/swift-builders dependency (newline-join semantics).
-//
-
 import Email
 import Testing
 
-enum `StringBuilder Tests` {}
+enum `Builder Tests` {}
 
-extension `StringBuilder Tests` {
+extension `Builder Tests` {
     @Suite
     struct Test {
         @Suite
@@ -26,10 +17,10 @@ extension `StringBuilder Tests` {
     }
 }
 
-extension `StringBuilder Tests`.Test.Unit {
+extension `Builder Tests`.Test.Unit {
     @Test
     func `lines join with newlines`() {
-        @StringBuilder
+        @Email.Body.Builder
         func text() -> String {
             "first"
             "second"
@@ -39,7 +30,7 @@ extension `StringBuilder Tests`.Test.Unit {
 
     @Test
     func `arrays join with newlines`() {
-        @StringBuilder
+        @Email.Body.Builder
         func text() -> String {
             for word in ["a", "b", "c"] {
                 word
@@ -49,10 +40,10 @@ extension `StringBuilder Tests`.Test.Unit {
     }
 }
 
-extension `StringBuilder Tests`.Test.`Edge Case` {
+extension `Builder Tests`.Test.`Edge Case` {
     @Test
     func `optional and conditional branches build`() {
-        @StringBuilder
+        @Email.Body.Builder
         func text(include: Bool) -> String {
             "always"
             if include {

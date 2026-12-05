@@ -7,7 +7,7 @@ import Testing
 @testable import Email
 
 @Suite
-struct `EmailAddress Round Trip Tests` {
+struct `Interchange Tests` {
 
     @Test
     func `an RFC 5321 email address survives a round trip through an email address`() throws {

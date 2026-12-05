@@ -99,7 +99,7 @@
             #expect(message.attachments.count == 1)
             #expect(message.attachments.first?.filename == "factuur oktober.pdf")
             #expect(message.attachments.first?.content == [Byte](utf8: "%PDF-1"))
-            #expect(message.attachments.first?.contentType.subtype == "pdf")
+            #expect(message.attachments.first?.type.subtype == "pdf")
         }
 
         @Test
