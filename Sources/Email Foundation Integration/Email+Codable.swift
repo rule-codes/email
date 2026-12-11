@@ -20,7 +20,7 @@ extension Email: Encodable, Decodable {
             date: container.decode(IETF.RFC.`5322`.DateTime.self, forKey: .date),
             subject: container.decode(String.self, forKey: .subject),
             body: container.decode(Email.Body.self, forKey: .body),
-            additionalHeaders: container.decode([IETF.RFC.`5322`.Header].self, forKey: .additionalHeaders)
+            additionalHeaders: container.decode(IETF.RFC.`5322`.Headers.self, forKey: .additionalHeaders)
         )
     }
 

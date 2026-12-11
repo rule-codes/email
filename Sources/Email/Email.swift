@@ -20,7 +20,7 @@ public struct Email: Hashable, Sendable, CustomDebugStringConvertible {
 
     public let body: Body
 
-    public let additionalHeaders: [IETF.RFC.`5322`.Header]
+    public let additionalHeaders: IETF.RFC.`5322`.Headers
 
     public init(
         to: [Email.Address],
@@ -31,7 +31,7 @@ public struct Email: Hashable, Sendable, CustomDebugStringConvertible {
         date: IETF.RFC.`5322`.DateTime,
         subject: some StringProtocol,
         body: Body,
-        additionalHeaders: [IETF.RFC.`5322`.Header] = []
+        additionalHeaders: IETF.RFC.`5322`.Headers = []
     ) throws(Error) {
         guard !to.isEmpty else {
             throw .emptyRecipients
@@ -57,7 +57,7 @@ extension Email {
         subject: some StringProtocol,
         text: some StringProtocol,
         date: IETF.RFC.`5322`.DateTime,
-        additionalHeaders: [IETF.RFC.`5322`.Header] = []
+        additionalHeaders: IETF.RFC.`5322`.Headers = []
     ) throws(Error) {
         try self.init(
             to: to,
@@ -75,7 +75,7 @@ extension Email {
         subject: some StringProtocol,
         html: some StringProtocol,
         date: IETF.RFC.`5322`.DateTime,
-        additionalHeaders: [IETF.RFC.`5322`.Header] = []
+        additionalHeaders: IETF.RFC.`5322`.Headers = []
     ) throws(Error) {
         try self.init(
             to: to,
@@ -94,7 +94,7 @@ extension Email {
         text: some StringProtocol,
         html: some StringProtocol,
         date: IETF.RFC.`5322`.DateTime,
-        additionalHeaders: [IETF.RFC.`5322`.Header] = []
+        additionalHeaders: IETF.RFC.`5322`.Headers = []
     ) throws(Error) {
         let multipart: IETF.RFC.`2046`.Multipart
         do {
@@ -138,7 +138,7 @@ extension Email {
 extension Email {
 
     @available(*, deprecated, message: "use additionalHeaders with each field of body.headers set over it")
-    public var allHeaders: [IETF.RFC.`5322`.Header] {
+    public var allHeaders: IETF.RFC.`5322`.Headers {
         var result = additionalHeaders
         body.headers.forEach { field in
             result[field.name] = field.value

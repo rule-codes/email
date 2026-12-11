@@ -44,7 +44,6 @@ extension Email.Body {
         }
     }
 
-    /// `7bit` when every byte of a text or HTML body is ASCII, `8bit` otherwise.
     public var transferEncoding: IETF.RFC.`2045`.ContentTransferEncoding? {
         switch self {
         case .text(let bytes, _), .html(let bytes, _):
@@ -55,9 +54,8 @@ extension Email.Body {
         }
     }
 
-    /// The header fields that describe the body: `Content-Type`, and `Content-Transfer-Encoding` when the body has one.
-    public var headers: [IETF.RFC.`5322`.Header] {
-        var result: [IETF.RFC.`5322`.Header] = []
+    public var headers: IETF.RFC.`5322`.Headers {
+        var result: IETF.RFC.`5322`.Headers = []
         result[.contentType] = IETF.RFC.`5322`.Header.Value(rawValue: contentType.description)
         if let transferEncoding {
             result[.contentTransferEncoding] = IETF.RFC.`5322`.Header.Value(rawValue: transferEncoding.description)
