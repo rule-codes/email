@@ -12,7 +12,7 @@
         ) throws(Either<JSON.Error, IETF.RFC.`6531`.Mailbox.Error>) {
             let text: String
             do throws(JSON.Error) {
-                text = try String.deserialize(json)
+                text = try JSON.String().parse(json.serialize())
             } catch {
                 throw .left(error)
             }
@@ -24,32 +24,36 @@
         }
     }
 
-    extension Email.Address: JSON.Serializable {
+    extension Email.Address {
+        @frozen
+        public struct Coder: Sendable {
+            @inlinable
+            public init() {}
+        }
+    }
+
+    extension Email.Address.Coder: JSON.Coding {
+        @inlinable
+        public var shape: JSON.Shape { .string }
 
         @inlinable
-        public static func serialize(_ value: Email.Address) -> JSON {
-            .string(value.rfc6531.description)
-        }
-
-        @inlinable
-        public static func deserialize(_ json: JSON) throws(JSON.Error) -> Email.Address {
-            try validated(try String.deserialize(json))
-        }
-
-        @inlinable
-        public static func deserialize(
-            events: inout JSON.Span.Stream
-        ) throws(JSON.Error) -> Email.Address {
-            try validated(try String.deserialize(events: &events))
-        }
-
-        @usableFromInline
-        internal static func validated(_ text: String) throws(JSON.Error) -> Email.Address {
+        public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> Email.Address {
+            let text = try JSON.String().parse(&input)
             do throws(IETF.RFC.`6531`.Mailbox.Error) {
                 return try Email.Address(text)
             } catch {
                 throw .typeMismatch(expected: "email address", got: "\"\(text)\" (\(error))")
             }
         }
+
+        @inlinable
+        public func serialize(_ output: borrowing Email.Address, into buffer: inout [UInt8]) throws(JSON.Error) {
+            try JSON.String().serialize(output.rfc6531.description, into: &buffer)
+        }
+    }
+
+    extension Email.Address: JSON.Coded {
+        @inlinable
+        public static var coder: Coder { Coder() }
     }
 #endif

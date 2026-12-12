@@ -12,29 +12,38 @@
         @Suite
         struct Test {
 
+            static func text<Value: JSON.Coded>(_ value: Value) throws(JSON.Error) -> String {
+                var bytes: [UInt8] = []
+                try Value.coder.serialize(value, into: &bytes)
+                return String(decoding: bytes, as: UTF8.self)
+            }
+
+            static func read<Value: JSON.Coded>(_ text: String, as type: Value.Type = Value.self) throws(JSON.Error) -> Value {
+                try Value.coder.parse(text)
+            }
+
             @Test
-            func `an address round-trips through a JSON string`() throws {
+            func `an address is its mailbox text`() throws {
                 let address = try Email.Address("user@example.com")
-                #expect(address.json == JSON.string("user@example.com"))
-                #expect(address.json.serialize() == "\"user@example.com\"")
-                #expect(try Email.Address(jsonString: address.json.serialize()) == address)
-                #expect(try Email.Address(address.json) == address)
+                #expect(try Self.text(address) == "\"user@example.com\"")
+                #expect(try Self.read("\"user@example.com\"") == address)
+                #expect(try Email.Address(JSON.string("user@example.com")) == address)
             }
 
             @Test
             func `an address with a display name round-trips through a JSON string`() throws {
                 let address = try Email.Address("Jane Doe <jane@example.com>")
-                #expect(try Email.Address(jsonString: address.json.serialize()) == address)
+                #expect(try Self.read(try Self.text(address)) == address)
             }
 
             @Test
             func `addresses round-trip inside an array`() throws {
                 let addresses = [try Email.Address("a@example.com"), try Email.Address("b@example.org")]
-                #expect(try [Email.Address](jsonString: addresses.json.serialize()) == addresses)
-                #expect(
-                    try [Email.Address].from(eventDecodingJsonBytes: addresses.json.serialize().utf8.map(Byte.init(bitPattern:)))
-                        == addresses
-                )
+                let coder = JSON.Array(Email.Address.coder)
+                var bytes: [UInt8] = []
+                try coder.serialize(addresses, into: &bytes)
+                #expect(String(decoding: bytes, as: UTF8.self) == #"["a@example.com","b@example.org"]"#)
+                #expect(try coder.parse(#"["a@example.com","b@example.org"]"#) == addresses)
             }
 
             @Test
@@ -61,12 +70,9 @@
             }
 
             @Test
-            func `an invalid address fails decoding as a JSON type mismatch`() {
+            func `an invalid address fails reading as a JSON type mismatch`() {
                 #expect(throws: JSON.Error.self) {
-                    try Email.Address(jsonString: "\"not an address\"")
-                }
-                #expect(throws: JSON.Error.self) {
-                    try Email.Address.from(eventDecodingJsonBytes: "\"not an address\"".utf8.map(Byte.init(bitPattern:)))
+                    try Self.read("\"not an address\"", as: Email.Address.self)
                 }
             }
         }
