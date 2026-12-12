@@ -55,12 +55,18 @@ extension Email.Body {
     }
 
     public var headers: IETF.RFC.`5322`.Headers {
-        var result: IETF.RFC.`5322`.Headers = []
-        result[.contentType] = IETF.RFC.`5322`.Header.Value(rawValue: contentType.description)
-        if let transferEncoding {
-            result[.contentTransferEncoding] = IETF.RFC.`5322`.Header.Value(rawValue: transferEncoding.description)
+        let type = IETF.RFC.`5322`.Header.Value(rawValue: contentType.description)
+            .map { IETF.RFC.`5322`.Header(name: .contentType, value: $0) }
+        let encoding =
+            transferEncoding
+            .flatMap { IETF.RFC.`5322`.Header.Value(rawValue: $0.description) }
+            .map { IETF.RFC.`5322`.Header(name: .contentTransferEncoding, value: $0) }
+        switch (type, encoding) {
+        case (let type?, let encoding?): return [type, encoding]
+        case (let type?, nil): return [type]
+        case (nil, let encoding?): return [encoding]
+        case (nil, nil): return []
         }
-        return result
     }
 }
 
