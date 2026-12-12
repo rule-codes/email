@@ -72,8 +72,6 @@ extension Email.Address {
 
 extension Email.Address {
 
-    /// Whether both name the same mailbox, ignoring the display name. The domain is compared
-    /// case-insensitively; the local part exactly, as RFC 5321 section 2.4 leaves its case to the host.
     public func matches(_ other: Email.Address) -> Bool {
         canonical.localPart == other.canonical.localPart
             && canonical.domain.name.lowercased() == other.canonical.domain.name.lowercased()
@@ -87,7 +85,6 @@ extension Email.Address: CustomStringConvertible {
 
 extension Email.Address {
 
-    /// The address `text` spells, read as an RFC 6531 mailbox.
     public init(_ text: some StringProtocol) throws(IETF.RFC.`6531`.Mailbox.Error) {
         self.init(canonical: try IETF.RFC.`6531`.Mailbox(text))
     }

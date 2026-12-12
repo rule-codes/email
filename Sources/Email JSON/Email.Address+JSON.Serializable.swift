@@ -6,8 +6,6 @@
 
     extension Email.Address {
 
-        /// The address a JSON string spells. A value that is not a string fails with the JSON error,
-        /// and a string that is not an RFC 6531 mailbox fails with the mailbox's own error.
         @inlinable
         public init(
             _ json: JSON

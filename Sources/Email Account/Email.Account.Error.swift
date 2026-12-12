@@ -5,16 +5,12 @@ extension Email.Account {
 
     public enum Error: Swift.Error, Equatable, Sendable {
 
-        /// The lowercased address holds this many bytes, more than ``Email/Account/limit``.
         case length(Int)
 
-        /// The address holds a control byte or a space.
         case byte
 
-        /// The address is not a valid email address.
         case address(IETF.RFC.`6531`.Mailbox.Error)
 
-        /// The address is written with a display name or angle brackets, not as the bare address.
         case displayName
     }
 }

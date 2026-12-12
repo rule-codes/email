@@ -6,14 +6,8 @@
 
     extension Email {
 
-        /// A sender for development that writes each letter as an RFC 5322 message file, `Letter.eml`, into a folder.
-        ///
-        /// When that name is taken, the letter goes to the first free name beside it: `Letter 2.eml`, then
-        /// `Letter 3.eml`. Each file is written whole and then created exclusively, so no letter overwrites another, also
-        /// when two outboxes share the folder.
         public struct Outbox: Email.Sender {
 
-            /// The folder the letters go into. It is created when the first letter is sent.
             public let folder: File.Path
 
             public init(folder: File.Path) {
@@ -24,7 +18,6 @@
 
     extension Email.Outbox {
 
-        /// Writes `letter` into ``folder``, and returns the file it wrote.
         @discardableResult
         public func write(_ letter: Email) throws(Email.Undelivered) -> File.Path {
             let message: IETF.RFC.`5322`.Message

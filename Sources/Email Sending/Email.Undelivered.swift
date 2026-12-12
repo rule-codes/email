@@ -2,10 +2,8 @@ public import Email
 
 extension Email {
 
-    /// A letter that a sender did not hand on, and why.
     public struct Undelivered: Swift.Error, Hashable, Sendable {
 
-        /// Why the letter was not handed on, in words for a person.
         public let reason: String
 
         public init(_ reason: some StringProtocol) {

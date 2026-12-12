@@ -1,6 +1,5 @@
 extension Email {
 
-    /// The conversion of an email to an RFC 5322 message, `IETF.RFC.`5322`.Message(from:)`.
     public enum Conversion {}
 }
 

@@ -1,6 +1,5 @@
 extension Email.Body {
 
-    /// Builds the text of a plain text body line by line: each line, and each loop iteration, is joined by a newline.
     @resultBuilder
     public enum Builder {}
 }

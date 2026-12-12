@@ -8,8 +8,6 @@ import IETF_RFC_6531
 
 extension IETF.RFC.`5322`.Message {
 
-    /// Converts an email to a message. A `Message-ID` among the email's additional headers becomes
-    /// the message's ID; without one, a random ID at the sender's domain is generated.
     public init(from email: Email) throws(Email.Conversion.Error) {
 
         let from: IETF.RFC.`5322`.Mailbox
