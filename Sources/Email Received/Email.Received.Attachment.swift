@@ -25,16 +25,4 @@
         }
     }
 
-    extension Email.Received.Attachment {
-
-        @available(*, deprecated, renamed: "type")
-        public var contentType: IETF.RFC.`2045`.ContentType { type }
-
-        @available(*, deprecated, renamed: "init(filename:type:content:)")
-        // swift-linter:disable:next raw concept
-        // REASON: the forwarder of init(filename:type:content:); the filename is the sender's decoded name, as there.
-        public init(filename: String?, contentType: IETF.RFC.`2045`.ContentType, content: [Byte]) {
-            self.init(filename: filename, type: contentType, content: content)
-        }
-    }
 #endif

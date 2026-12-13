@@ -134,15 +134,3 @@ extension Email {
         return parts.joined(separator: " ")
     }
 }
-
-extension Email {
-
-    @available(*, deprecated, message: "use additionalHeaders with each field of body.headers set over it")
-    public var allHeaders: IETF.RFC.`5322`.Headers {
-        var result = additionalHeaders
-        body.headers.forEach { field in
-            result[field.name] = field.value
-        }
-        return result
-    }
-}

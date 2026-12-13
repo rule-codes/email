@@ -85,16 +85,6 @@ extension Email.Body {
     ) -> Self {
         .html(content.utf8.map(Byte.init(bitPattern:)), charset: charset)
     }
-
-    @available(*, deprecated, renamed: "text(_:charset:)")
-    public static func textData(_ content: [Byte], charset: IETF.RFC.`2045`.Charset = .utf8) -> Self {
-        .text(content, charset: charset)
-    }
-
-    @available(*, deprecated, renamed: "html(_:charset:)")
-    public static func htmlData(_ content: [Byte], charset: IETF.RFC.`2045`.Charset = .utf8) -> Self {
-        .html(content, charset: charset)
-    }
 }
 
 extension Email.Body {
