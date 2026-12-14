@@ -20,6 +20,7 @@ let package = Package(
         .library(name: "Email Outbox", targets: ["Email Outbox"]),
         .library(name: "Email Test Support", targets: ["Email Test Support"]),
         .library(name: "Email JSON", targets: ["Email JSON"]),
+        .library(name: "Email Form", targets: ["Email Form"]),
     ],
     traits: [
         .trait(
@@ -33,6 +34,10 @@ let package = Package(
         .trait(
             name: "JSON",
             description: "Email JSON: Email.Address as a JSON string, over json"
+        ),
+        .trait(
+            name: "Form",
+            description: "Email Form: Email.Address as a form value, over form"
         ),
     ],
     dependencies: [
@@ -55,6 +60,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/file-system", branch: "main"),
         .package(url: "https://github.com/rule-codes/json", branch: "main"),
         .package(url: "https://github.com/rule-codes/either", branch: "main"),
+        .package(url: "https://github.com/rule-codes/form", branch: "main"),
     ],
     targets: [
         .target(
@@ -134,6 +140,13 @@ let package = Package(
             ]
         ),
         .target(
+            name: "Email Form",
+            dependencies: [
+                .target(name: "Email"),
+                .product(name: "Form", package: "form"),
+            ]
+        ),
+        .target(
             name: "Email Test Support",
             dependencies: [
                 .target(name: "Email Sending")
@@ -204,6 +217,14 @@ let package = Package(
                 .product(name: "Either", package: "either"),
                 .product(name: "JSON", package: "json"),
                 .product(name: "IETF RFC 6531", package: "ietf-rfc-6531"),
+            ]
+        ),
+        .testTarget(
+            name: "Email Form Tests",
+            dependencies: [
+                .target(name: "Email"),
+                .target(name: "Email Form"),
+                .product(name: "Form", package: "form"),
             ]
         ),
     ],

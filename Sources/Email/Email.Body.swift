@@ -106,3 +106,34 @@ extension Email.Body: ExpressibleByStringLiteral {
         self = .text(value)
     }
 }
+
+extension Email.Body {
+
+    public func text(of subtype: some StringProtocol) -> String? {
+        let subtype = subtype.lowercased()
+        switch self {
+        case .text(let bytes, let charset):
+            guard subtype == "plain", Self.readable(charset, nil) else { return nil }
+            return String(decoding: bytes.map(\.bitPattern), as: UTF8.self)
+
+        case .html(let bytes, let charset):
+            guard subtype == "html", Self.readable(charset, nil) else { return nil }
+            return String(decoding: bytes.map(\.bitPattern), as: UTF8.self)
+
+        case .multipart(let multipart):
+            guard multipart.subtype == .alternative else { return nil }
+            let part = multipart.parts.first { part in
+                part.contentType?.type.lowercased() == "text" && part.contentType?.subtype.lowercased() == subtype
+            }
+            guard let part, Self.readable(part.contentType?.charset ?? .usASCII, part.transferEncoding) else { return nil }
+            return part.content.description
+        }
+    }
+
+    static func readable(_ charset: IETF.RFC.`2045`.Charset, _ encoding: IETF.RFC.`2045`.ContentTransferEncoding?) -> Bool {
+        switch encoding {
+        case nil, .sevenBit, .eightBit, .binary: charset == .utf8 || charset == .usASCII
+        case .quotedPrintable, .base64: false
+        }
+    }
+}
