@@ -56,4 +56,11 @@
         @inlinable
         public static var coder: Coder { Coder() }
     }
+
+    extension Email.Address: JSON.Serializable {
+        @inlinable
+        public static func deserialize(events: inout JSON.Span.Stream) throws(JSON.Error) -> Self {
+            try Self.coder.parse(&events)
+        }
+    }
 #endif

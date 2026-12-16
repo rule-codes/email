@@ -23,6 +23,14 @@
             }
 
             @Test
+            func `an address is still JSON.Serializable, as a value and from a stream`() throws {
+                let address = try Email.Address("user@example.com")
+                #expect(Email.Address.serialize(address) == .string("user@example.com"))
+                #expect(try Email.Address.deserialize(.string("user@example.com")) == address)
+                #expect(Email.Address?.serialize(nil) == .null)
+            }
+
+            @Test
             func `an address is its mailbox text`() throws {
                 let address = try Email.Address("user@example.com")
                 #expect(try Self.text(address) == "\"user@example.com\"")
