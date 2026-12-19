@@ -129,7 +129,7 @@ extension Email.Body {
         case .multipart(let multipart):
             guard multipart.subtype == .alternative else { return nil }
             let part = multipart.parts.first { part in
-                part.contentType?.type.lowercased() == "text" && part.contentType?.subtype.lowercased() == subtype
+                part.contentType?.type.description == "text" && part.contentType?.subtype.description == subtype
             }
             guard let part, Self.readable(part.contentType?.charset ?? .usASCII, part.transferEncoding) else { return nil }
             return part.content.description

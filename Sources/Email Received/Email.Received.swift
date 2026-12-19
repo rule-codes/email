@@ -176,8 +176,8 @@
 
         func body(_ subtype: String) -> String? {
             leaves.first { leaf in
-                leaf.contentType.type.lowercased() == "text"
-                    && leaf.contentType.subtype.lowercased() == subtype
+                leaf.contentType.type.description == "text"
+                    && leaf.contentType.subtype.description == subtype
                     && !Self.isAttachment(leaf)
             }.flatMap { leaf in
                 leaf.content.map { Email.Received.Decoding.text($0, charset: leaf.contentType.charset) }
