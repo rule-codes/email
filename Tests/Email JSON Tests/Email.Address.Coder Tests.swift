@@ -23,7 +23,7 @@
             }
 
             @Test
-            func `an address is still JSON.Serializable, as a value and from a stream`() throws {
+            func `an address is JSON.Coded, as a value and from a stream`() throws {
                 let address = try Email.Address("user@example.com")
                 #expect(Email.Address.serialize(address) == .string("user@example.com"))
                 #expect(try Email.Address.deserialize(.string("user@example.com")) == address)
