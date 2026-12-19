@@ -1,3 +1,4 @@
+public import IETF_RFC_2046
 public import IETF_RFC_5322
 public import IETF_RFC_6531
 
@@ -6,6 +7,8 @@ extension Email.Conversion {
     public enum Error: Swift::Error, Sendable {
 
         case address(IETF.RFC.`6531`.Mailbox.ConversionError)
+
+        case contentType(IETF.RFC.`2046`.Multipart.Error)
 
         case header(IETF.RFC.`5322`.Header.Value.Error)
 

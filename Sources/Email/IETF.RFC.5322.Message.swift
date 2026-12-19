@@ -65,9 +65,16 @@ extension IETF.RFC.`5322`.Message {
 
         var additionalHeaders = email.additionalHeaders.filter { $0.name != .messageId }
 
+        let contentType: IETF.RFC.`2045`.ContentType
+        do throws(IETF.RFC.`2046`.Multipart.Error) {
+            contentType = try email.body.contentType
+        } catch {
+            throw .contentType(error)
+        }
+
         do throws(IETF.RFC.`5322`.Header.Value.Error) {
             let contentTypeValue = try IETF.RFC.`5322`.Header.Value(
-                email.body.contentType.description
+                contentType.description
             )
             additionalHeaders.append(
                 .init(name: .contentType, value: contentTypeValue)

@@ -18,29 +18,31 @@ extension Email {
 extension Email.Body {
 
     public var contentType: IETF.RFC.`2045`.ContentType {
-        switch self {
-        case .text(_, let charset):
-            return IETF.RFC.`2045`.ContentType(
-                // swift-linter:disable:next unchecked call site
-                // REASON: the bottom-out of a body's content type: type and subtype are the valid tokens "text" and "plain", and the charset is an IETF.RFC.`2045`.Charset, already checked; ietf-rfc-2045 has no checked initializer that does not throw for these parts.
-                __unchecked: (),
-                type: "text",
-                subtype: "plain",
-                parameters: [.charset: charset.description]
-            )
+        get throws(IETF.RFC.`2046`.Multipart.Error) {
+            switch self {
+            case .text(_, let charset):
+                return IETF.RFC.`2045`.ContentType(
+                    // swift-linter:disable:next unchecked call site
+                    // REASON: the bottom-out of a body's content type: type and subtype are the valid tokens "text" and "plain", and the charset is an IETF.RFC.`2045`.Charset, already checked; ietf-rfc-2045 has no checked initializer that does not throw for these parts.
+                    __unchecked: (),
+                    type: "text",
+                    subtype: "plain",
+                    parameters: [.charset: charset.description]
+                )
 
-        case .html(_, let charset):
-            return IETF.RFC.`2045`.ContentType(
-                // swift-linter:disable:next unchecked call site
-                // REASON: the bottom-out of a body's content type: type and subtype are the valid tokens "text" and "html", and the charset is an IETF.RFC.`2045`.Charset, already checked; ietf-rfc-2045 has no checked initializer that does not throw for these parts.
-                __unchecked: (),
-                type: "text",
-                subtype: "html",
-                parameters: [.charset: charset.description]
-            )
+            case .html(_, let charset):
+                return IETF.RFC.`2045`.ContentType(
+                    // swift-linter:disable:next unchecked call site
+                    // REASON: the bottom-out of a body's content type: type and subtype are the valid tokens "text" and "html", and the charset is an IETF.RFC.`2045`.Charset, already checked; ietf-rfc-2045 has no checked initializer that does not throw for these parts.
+                    __unchecked: (),
+                    type: "text",
+                    subtype: "html",
+                    parameters: [.charset: charset.description]
+                )
 
-        case .multipart(let multipart):
-            return multipart.contentType
+            case .multipart(let multipart):
+                return try multipart.contentType
+            }
         }
     }
 
@@ -55,17 +57,19 @@ extension Email.Body {
     }
 
     public var headers: IETF.RFC.`5322`.Headers {
-        let type = IETF.RFC.`5322`.Header.Value(rawValue: contentType.description)
-            .map { IETF.RFC.`5322`.Header(name: .contentType, value: $0) }
-        let encoding =
-            transferEncoding
-            .flatMap { IETF.RFC.`5322`.Header.Value(rawValue: $0.description) }
-            .map { IETF.RFC.`5322`.Header(name: .contentTransferEncoding, value: $0) }
-        switch (type, encoding) {
-        case (let type?, let encoding?): return [type, encoding]
-        case (let type?, nil): return [type]
-        case (nil, let encoding?): return [encoding]
-        case (nil, nil): return []
+        get throws(IETF.RFC.`2046`.Multipart.Error) {
+            let type = IETF.RFC.`5322`.Header.Value(rawValue: try contentType.description)
+                .map { IETF.RFC.`5322`.Header(name: .contentType, value: $0) }
+            let encoding =
+                transferEncoding
+                .flatMap { IETF.RFC.`5322`.Header.Value(rawValue: $0.description) }
+                .map { IETF.RFC.`5322`.Header(name: .contentTransferEncoding, value: $0) }
+            switch (type, encoding) {
+            case (let type?, let encoding?): return [type, encoding]
+            case (let type?, nil): return [type]
+            case (nil, let encoding?): return [encoding]
+            case (nil, nil): return []
+            }
         }
     }
 }

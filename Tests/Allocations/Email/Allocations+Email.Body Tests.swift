@@ -8,12 +8,12 @@
 
         @Test
         func `Email Body content type by hand`() {
-            Self.record("Email.Body.contentType", expected: 1) { Benchmark.consume(Self.body.contentType) }
+            Self.record("Email.Body.contentType", expected: 1) { Benchmark.consume(try Self.body.contentType) }
         }
 
         @Test
         func `Email Body headers by hand`() {
-            Self.record("Email.Body.headers", expected: 6) { Benchmark.consume(Self.body.headers) }
+            Self.record("Email.Body.headers", expected: 6) { Benchmark.consume(try Self.body.headers) }
         }
 
         @Test
