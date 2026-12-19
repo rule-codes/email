@@ -21,24 +21,26 @@ extension Email.Body {
         get throws(IETF.RFC.`2046`.Multipart.Error) {
             switch self {
             case .text(_, let charset):
-                return IETF.RFC.`2045`.ContentType(
-                    // swift-linter:disable:next unchecked call site
-                    // REASON: the bottom-out of a body's content type: type and subtype are the valid tokens "text" and "plain", and the charset is an IETF.RFC.`2045`.Charset, already checked; ietf-rfc-2045 has no checked initializer that does not throw for these parts.
-                    __unchecked: (),
-                    type: "text",
-                    subtype: "plain",
-                    parameters: [.charset: charset.description]
-                )
+                do throws(IETF.RFC.`2045`.ContentType.Error) {
+                    return try IETF.RFC.`2045`.ContentType(
+                        type: "text",
+                        subtype: "plain",
+                        parameters: [.charset: charset.description]
+                    )
+                } catch {
+                    throw .invalidParameterValue(name: "charset", value: charset.description)
+                }
 
             case .html(_, let charset):
-                return IETF.RFC.`2045`.ContentType(
-                    // swift-linter:disable:next unchecked call site
-                    // REASON: the bottom-out of a body's content type: type and subtype are the valid tokens "text" and "html", and the charset is an IETF.RFC.`2045`.Charset, already checked; ietf-rfc-2045 has no checked initializer that does not throw for these parts.
-                    __unchecked: (),
-                    type: "text",
-                    subtype: "html",
-                    parameters: [.charset: charset.description]
-                )
+                do throws(IETF.RFC.`2045`.ContentType.Error) {
+                    return try IETF.RFC.`2045`.ContentType(
+                        type: "text",
+                        subtype: "html",
+                        parameters: [.charset: charset.description]
+                    )
+                } catch {
+                    throw .invalidParameterValue(name: "charset", value: charset.description)
+                }
 
             case .multipart(let multipart):
                 return try multipart.contentType
