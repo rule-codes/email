@@ -4,7 +4,7 @@ Use this package when an app writes, sends or reads email. Start from `Email` fo
 
 ## Laws
 
-- `Email` needs at least one recipient in `to`. A `Message-ID` among its additional headers becomes the message's ID when it converts to an RFC 5322 message; without one, a random ID at the sender's domain is made.
+- `Email` needs at least one recipient in `to`. A `Message-ID` among its additional headers becomes the message's ID when it converts to an RFC 5322 message; without one, a random ID at the sender's domain is made. The message states `MIME-Version: 1.0` before its content headers, unless the additional headers already hold a `MIME-Version`.
 - A text or HTML body is sent `7bit` when every byte is ASCII and `8bit` otherwise.
 - `Email.Address` keeps the display name. `Email.Address.matches(_:)` ignores it, compares the domain without regard to case and the local part exactly. `Email.Address.rfc5321` and `Email.Address.rfc5322` are nil when the address holds non-ASCII text.
 - `Email.Body.Builder` joins each line and each loop iteration with a newline. An `if` without `else` that doesn't run still adds an empty line, so the result ends in a newline.

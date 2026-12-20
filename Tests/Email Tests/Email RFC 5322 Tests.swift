@@ -50,7 +50,7 @@ struct `Conversion Tests` {
         #expect(String(decoding: message.body, as: UTF8.self).contains("<h1>Hello, World!</h1>"))
 
         let rendered = String(message)
-        #expect(rendered.contains("Content-Type: text/html"))
+        #expect(rendered.contains("MIME-Version: 1.0\r\nContent-Type: text/html"))
         #expect(rendered.contains("<h1>Hello, World!</h1>"))
     }
 

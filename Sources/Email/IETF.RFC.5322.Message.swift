@@ -73,6 +73,9 @@ extension IETF.RFC.`5322`.Message {
         }
 
         do throws(IETF.RFC.`5322`.Header.Value.Error) {
+            if additionalHeaders[.mimeVersion] == nil {
+                additionalHeaders.insert(try IETF.RFC.`5322`.Header(IETF.RFC.`2045`.MIMEVersion.current), at: 0)
+            }
             let contentTypeValue = try IETF.RFC.`5322`.Header.Value(
                 contentType.description
             )
