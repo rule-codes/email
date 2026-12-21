@@ -15,7 +15,7 @@
 
     extension `Email.Sender Tests`.Test.Unit {
 
-        @Test func `a letter sent through the outbox appears as one file`() async throws {
+        @Test(.timeLimit(.minutes(1))) func `a letter sent through the outbox appears as one file`() async throws {
             try await File.Directory.temporary { folder in
                 let outbox = Email.Outbox(folder: folder.path)
                 try await outbox.send(`Email.Sender Tests`.Test.letter("First"))
@@ -26,7 +26,7 @@
             }
         }
 
-        @Test func `two letters sent through the outbox appear as two files`() async throws {
+        @Test(.timeLimit(.minutes(1))) func `two letters sent through the outbox appear as two files`() async throws {
             try await File.Directory.temporary { folder in
                 let outbox = Email.Outbox(folder: folder.path)
                 try await outbox.send(`Email.Sender Tests`.Test.letter("First"))
@@ -42,7 +42,7 @@
 
     extension `Email.Sender Tests`.Test.`Edge Case` {
 
-        @Test func `the outbox creates its folder`() async throws {
+        @Test(.timeLimit(.minutes(1))) func `the outbox creates its folder`() async throws {
             try await File.Directory.temporary { folder in
                 let inner = try folder.path / File.Path.Component("Outbox") / File.Path.Component("Mail")
                 try await Email.Outbox(folder: inner).send(`Email.Sender Tests`.Test.letter("First"))
@@ -50,7 +50,7 @@
             }
         }
 
-        @Test func `the outbox does not overwrite a file that is already there`() async throws {
+        @Test(.timeLimit(.minutes(1))) func `the outbox does not overwrite a file that is already there`() async throws {
             try await File.Directory.temporary { folder in
                 let existing = try folder.path / File.Path.Component("Letter.eml")
                 try File(existing).write.atomic("kept")

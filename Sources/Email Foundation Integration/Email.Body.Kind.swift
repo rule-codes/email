@@ -7,10 +7,6 @@ import IETF_RFC_2046_Foundation_Integration
 
 extension Email.Body: Encodable, Decodable {
 
-    private enum CodingKeys: String, CodingKey {
-        case type, content, charset, multipart
-    }
-
     private enum Kind: String, Encodable, Decodable {
         case text, html, multipart
     }

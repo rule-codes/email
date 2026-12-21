@@ -31,7 +31,7 @@ extension `Email.Sender Tests` {
 
 extension `Email.Sender Tests`.Test.Unit {
 
-    @Test func `the test mailbox records both letters in order`() async throws {
+    @Test(.timeLimit(.minutes(1))) func `the test mailbox records both letters in order`() async throws {
         let mailbox = Email.Mailbox()
         let first = try `Email.Sender Tests`.Test.letter("First")
         let second = try `Email.Sender Tests`.Test.letter("Second")
@@ -40,7 +40,7 @@ extension `Email.Sender Tests`.Test.Unit {
         #expect(mailbox.letters == [first, second])
     }
 
-    @Test func `a sender is used through the contract`() async throws {
+    @Test(.timeLimit(.minutes(1))) func `a sender is used through the contract`() async throws {
         let mailbox = Email.Mailbox()
         let sender: any Email.Sender = mailbox
         try await sender.send(`Email.Sender Tests`.Test.letter("First"))
@@ -50,7 +50,7 @@ extension `Email.Sender Tests`.Test.Unit {
 
 extension `Email.Sender Tests`.Test.`Edge Case` {
 
-    @Test func `a failing mailbox throws undelivered and records nothing`() async throws {
+    @Test(.timeLimit(.minutes(1))) func `a failing mailbox throws undelivered and records nothing`() async throws {
         let mailbox = Email.Mailbox(failing: Email.Undelivered("offline"))
         await #expect(throws: Email.Undelivered("offline")) {
             try await mailbox.send(`Email.Sender Tests`.Test.letter("First"))

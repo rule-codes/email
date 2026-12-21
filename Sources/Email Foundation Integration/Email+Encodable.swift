@@ -4,10 +4,6 @@ import IETF_RFC_5322_Foundation_Integration
 
 extension Email: Encodable, Decodable {
 
-    private enum CodingKeys: String, CodingKey {
-        case to, from, replyTo, cc, bcc, date, subject, body, additionalHeaders
-    }
-
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
 
