@@ -5,6 +5,7 @@ extension Email {
 
     public final class Mailbox: Email.Sender {
 
+        // SAFETY: a Mutex, not an actor: it guards only short appends and reads of this record, none across an await; no atomic holds a collection.
         private let state = Mutex<[Email]>([])
 
         public let failure: Email.Undelivered?
