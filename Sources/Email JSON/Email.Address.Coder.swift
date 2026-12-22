@@ -12,7 +12,7 @@
         ) throws(Either<JSON.Error, IETF.RFC.`6531`.Mailbox.Error>) {
             let text: String
             do throws(JSON.Error) {
-                text = try JSON.String().parse(json.serialize())
+                text = try JSON.String().parse(json: json)
             } catch {
                 throw .left(error)
             }

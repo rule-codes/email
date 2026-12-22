@@ -23,20 +23,30 @@
 
         static func raw(_ octets: [Byte]) -> String {
             let utf8 = WHATWG.Encoding.Encoding.utf8.decode(octets)
-            let replaced = utf8.utf8.firstRange(of: [0xEF, 0xBF, 0xBD] as [UInt8]) != nil
-            return replaced ? WHATWG.Encoding.Encoding.windows1252.decode(octets) : utf8
+            return holdsReplacementCharacter(utf8.utf8) ? WHATWG.Encoding.Encoding.windows1252.decode(octets) : utf8
+        }
+
+        private static func holdsReplacementCharacter(_ units: String.UTF8View) -> Bool {
+            zip(units, zip(units.dropFirst(), units.dropFirst(2))).contains { first, rest in
+                first == 0xEF && rest.0 == 0xBF && rest.1 == 0xBD
+            }
         }
 
         static func header(_ value: [Byte]) -> String {
-            IETF.RFC.`2047`.Text(value).segments.map { segment in
+            guard mayHoldEncodedWord(value) else { return raw(value) }
+            return IETF.RFC.`2047`.Text(value).segments.reduce(into: "") { text, segment in
                 switch segment {
                 case .text(let octets):
-                    raw(octets)
+                    text += raw(octets)
 
                 case .word(let word):
-                    Self.word(word)
+                    text += Self.word(word)
                 }
-            }.joined()
+            }
+        }
+
+        private static func mayHoldEncodedWord(_ value: [Byte]) -> Bool {
+            zip(value, value.dropFirst()).contains { $0.bitPattern == 0x3D && $1.bitPattern == 0x3F }
         }
 
         static func word(_ word: IETF.RFC.`2047`.EncodedWord) -> String {

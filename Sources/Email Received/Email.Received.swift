@@ -40,23 +40,29 @@
 
     extension Email.Received {
         public func addresses(_ name: String) -> [String] {
-            guard entity.fields.filter({ $0.name.lowercased() == name.lowercased() }).count == 1,
-                let raw = entity[name], let fields = Self.mailboxes(String(decoding: raw.map(\.bitPattern), as: UTF8.self))
-            else { return [] }
-            var result: [String] = []
-            for field in fields {
-                guard let address = Self.address(field), !address.contains("<"), !address.contains(">") else { return [] }
-                do throws(IETF.RFC.`5322`.Mailbox.Error) {
-                    result.append(try IETF.RFC.`5322`.Mailbox(address).address.lowercased())
-                } catch {
-                    return []
-                }
+            guard entity.fields.count(where: { Self.isSameName($0.name, name) }) == 1, let raw = entity[name] else { return [] }
+            return Self.mailboxes(String(decoding: raw.lazy.map(\.bitPattern), as: UTF8.self)) ?? []
+        }
+
+        private static func isSameName(_ name: String, _ other: String) -> Bool {
+            name.utf8.lazy.map(lowercased).elementsEqual(other.utf8.lazy.map(lowercased))
+        }
+
+        private static func lowercased(_ unit: UInt8) -> UInt8 {
+            (0x41...0x5A).contains(unit) ? unit + 0x20 : unit
+        }
+
+        private static func mailbox(_ field: String) -> String? {
+            guard let address = address(field), address.contains("@"), !address.contains("<"), !address.contains(">") else { return nil }
+            do throws(IETF.RFC.`5322`.Mailbox.Error) {
+                return try IETF.RFC.`5322`.Mailbox(address).address.lowercased()
+            } catch {
+                return nil
             }
-            return result
         }
 
         private static func mailboxes(_ raw: String) -> [String]? {
-            var fields: [String] = []
+            var addresses: [String] = []
             var field = ""
             var quoted = false
             var escaped = false
@@ -97,7 +103,8 @@
                         angle = false
                     }
                     if character == ",", !angle {
-                        fields.append(field)
+                        guard let address = mailbox(field) else { return nil }
+                        addresses.append(address)
                         field = ""
                         continue
                     }
@@ -106,8 +113,9 @@
                 field.append(character)
             }
             guard !quoted, !escaped, comments == 0, !angle else { return nil }
-            fields.append(field)
-            return fields
+            guard let address = mailbox(field) else { return nil }
+            addresses.append(address)
+            return addresses
         }
 
         private static func address(_ field: String) -> String? {
@@ -140,7 +148,7 @@
                     }
                 }
             }
-            let value: Substring
+            var value: Substring
             if let opening, let closing {
                 guard opening < closing, field[field.index(after: closing)...].allSatisfy(\.isWhitespace) else { return nil }
                 value = field[field.index(after: opening)..<closing]
@@ -148,7 +156,9 @@
                 guard opening == nil, closing == nil else { return nil }
                 value = field[...]
             }
-            return String(value.drop(while: \.isWhitespace).reversed().drop(while: \.isWhitespace).reversed())
+            value = value.drop(while: \.isWhitespace)
+            while value.last?.isWhitespace == true { value.removeLast() }
+            return String(value)
         }
     }
 
@@ -162,21 +172,36 @@
             body("html")
         }
 
-        var leaves: [IETF.RFC.`2046`.Entity] {
-            Self.leaves(entity)
+        static func forEachLeaf(of entity: IETF.RFC.`2046`.Entity, _ body: (IETF.RFC.`2046`.Entity) -> Void) {
+            switch entity.body {
+            case .discrete: body(entity)
+            case .multipart(let multipart): for part in multipart.parts { forEachLeaf(of: part, body) }
+            case .message(let inner): forEachLeaf(of: inner, body)
+            }
         }
 
-        static func leaves(_ entity: IETF.RFC.`2046`.Entity) -> [IETF.RFC.`2046`.Entity] {
+        static func firstLeaf(
+            of entity: IETF.RFC.`2046`.Entity,
+            where isWanted: (IETF.RFC.`2046`.Entity) -> Bool
+        ) -> IETF.RFC.`2046`.Entity? {
             switch entity.body {
-            case .discrete: [entity]
-            case .multipart(let multipart): multipart.parts.flatMap(leaves)
-            case .message(let inner): leaves(inner)
+            case .discrete:
+                return isWanted(entity) ? entity : nil
+
+            case .multipart(let multipart):
+                for part in multipart.parts {
+                    if let leaf = firstLeaf(of: part, where: isWanted) { return leaf }
+                }
+                return nil
+
+            case .message(let inner):
+                return firstLeaf(of: inner, where: isWanted)
             }
         }
 
         func body(_ subtype: String) -> String? {
-            leaves.first { leaf in
-                leaf.contentType.type.description == "text"
+            Self.firstLeaf(of: entity) { leaf in
+                leaf.contentType.isText
                     && leaf.contentType.subtype.description == subtype
                     && !Self.isAttachment(leaf)
             }.flatMap { leaf in
@@ -188,15 +213,20 @@
     extension Email.Received {
 
         public var undecodableAttachmentCount: Int {
-            leaves.filter { Self.isAttachment($0) && $0.content == nil }.count
+            var count = 0
+            Self.forEachLeaf(of: entity) { leaf in
+                if Self.isAttachment(leaf), leaf.content == nil { count += 1 }
+            }
+            return count
         }
 
         public var attachments: [Email.Received.Attachment] {
-            leaves.filter(Self.isAttachment).compactMap { leaf in
-                leaf.content.map { content in
-                    Email.Received.Attachment(filename: Self.filename(leaf), type: leaf.contentType, content: content)
-                }
+            var attachments: [Email.Received.Attachment] = []
+            Self.forEachLeaf(of: entity) { leaf in
+                guard Self.isAttachment(leaf), let content = leaf.content else { return }
+                attachments.append(.init(filename: Self.filename(leaf), type: leaf.contentType, content: content))
             }
+            return attachments
         }
 
         static func disposition(_ leaf: IETF.RFC.`2046`.Entity) -> IETF.RFC.`2183`.ContentDisposition? {
@@ -212,7 +242,7 @@
         static func isAttachment(_ leaf: IETF.RFC.`2046`.Entity) -> Bool {
             let disposition = Self.disposition(leaf)
             if disposition?.type == .attachment { return true }
-            if leaf.contentType.isText { return filename(leaf) != nil && disposition != nil }
+            if leaf.contentType.isText { return disposition != nil && filename(leaf) != nil }
             return true
         }
 
