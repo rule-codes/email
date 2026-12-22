@@ -154,7 +154,7 @@
                 value = field[field.index(after: opening)..<closing]
             } else {
                 guard opening == nil, closing == nil else { return nil }
-                value = field[...]
+                value = Substring(field)
             }
             value = value.drop(while: \.isWhitespace)
             while value.last?.isWhitespace == true { value.removeLast() }

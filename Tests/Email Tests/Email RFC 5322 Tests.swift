@@ -215,4 +215,38 @@ struct `Conversion Tests` {
         #expect(emlContent.contains("Message-ID: "))
         #expect(emlContent.contains("\r\n\r\n"))
     }
+
+    @Test
+    func `every recipient and the reply address reach the message and the debug description`() throws {
+        let email = try Email(
+            to: [try Email.Address("to@example.com")],
+            from: try Email.Address("from@example.com"),
+            replyTo: try Email.Address("reply@example.com"),
+            cc: [try Email.Address("cc@example.com"), try Email.Address("cc2@example.com")],
+            bcc: [try Email.Address("bcc@example.com")],
+            date: IETF.RFC.`5322`.DateTime(secondsSinceEpoch: 1_609_459_200),
+            subject: "All",
+            body: "Hello"
+        )
+
+        let message = try IETF.RFC.`5322`.Message(from: email)
+
+        #expect(message.cc?.map(\.address) == ["cc@example.com", "cc2@example.com"])
+        #expect(message.bcc?.map(\.address) == ["bcc@example.com"])
+        #expect(
+            email.debugDescription
+                == "From: from@example.com To: to@example.com Reply-To: reply@example.com "
+                + "CC: cc@example.com, cc2@example.com BCC: bcc@example.com Subject: \"All\""
+        )
+    }
+
+    @Test
+    func `errors describe what failed`() throws {
+        #expect(Email.Error.emptyRecipients.description.contains("at least one recipient"))
+        #expect(Email.Error.multipart(.emptyParts).description.hasPrefix("Failed to construct multipart body"))
+        #expect(
+            Email.Address.Error.rfc6531(.missingAtSign).description
+                .hasPrefix("Not representable as an RFC 6531 mailbox: ")
+        )
+    }
 }

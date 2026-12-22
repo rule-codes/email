@@ -53,4 +53,18 @@ extension `Builder Tests`.Test.`Edge Case` {
         #expect(text(include: true) == "always\nsometimes")
         #expect(text(include: false) == "always\n")
     }
+
+    @Test
+    func `each side of a choice builds its own lines`() {
+        @Email.Body.Builder
+        func text(first: Bool) -> String {
+            if first {
+                "first"
+            } else {
+                "second"
+            }
+        }
+        #expect(text(first: true) == "first")
+        #expect(text(first: false) == "second")
+    }
 }

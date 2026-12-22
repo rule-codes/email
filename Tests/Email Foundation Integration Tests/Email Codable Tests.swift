@@ -46,4 +46,13 @@ struct `Codable Tests` {
 
         #expect(decoded == email)
     }
+
+    @Test
+    func `An HTML body survives a JSON round trip`() throws {
+        let body: Email.Body = .html("<p>Grüße</p>")
+
+        let decoded = try JSONDecoder().decode(Email.Body.self, from: try JSONEncoder().encode(body))
+
+        #expect(decoded == body)
+    }
 }

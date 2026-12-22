@@ -23,6 +23,18 @@
             let message = Email.Received([Byte](utf8: "From: \(header)\r\n\r\nbody"))
             #expect(message.addresses("From") == expected)
         }
+        @Test func `an escaped parenthesis does not close a comment`() {
+            let message = Email.Received([Byte](utf8: "From: person@other.example (a \\) b)\r\n\r\nbody"))
+            #expect(message.addresses("From") == ["person@other.example"])
+        }
+        @Test func `an encoded word that does not decode keeps its text`() {
+            let message = Email.Received([Byte](utf8: "Subject: =?UTF-8?B?!!!?=\r\n\r\nbody"))
+            #expect(message.subject == "!!!")
+        }
+        @Test func `a named inline text part is an attachment`() {
+            let message = Email.Received([Byte](utf8: "Content-Type: text/plain\r\nContent-Disposition: inline; filename=note.txt\r\n\r\nbody"))
+            #expect(message.attachments.map(\.filename) == ["note.txt"])
+        }
         @Test func `undecodable attachments remain visible as failures`() {
             let message = Email.Received([Byte](utf8: "Content-Type: application/pdf\r\nContent-Transfer-Encoding: base64\r\n\r\n!invalid!"))
             #expect(message.attachments.isEmpty)

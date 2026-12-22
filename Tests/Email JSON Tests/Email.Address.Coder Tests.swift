@@ -31,6 +31,11 @@
             }
 
             @Test
+            func `an address has the shape of a string`() {
+                #expect(Email.Address.coder.shape == .string)
+            }
+
+            @Test
             func `an address is its mailbox text`() throws {
                 let address = try Email.Address("user@example.com")
                 #expect(try Self.text(address) == "\"user@example.com\"")

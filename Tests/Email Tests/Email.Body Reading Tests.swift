@@ -29,6 +29,34 @@ extension Email.Body {
 
                 #expect(body.text(of: "plain") == nil)
             }
+
+            @Test
+            func `an HTML body is read as HTML`() {
+                let body: Email.Body = .html("<p>Grüße</p>")
+
+                #expect(body.text(of: "html") == "<p>Grüße</p>")
+            }
+
+            @Test
+            func `a US-ASCII body is read`() {
+                let body: Email.Body = .text("Hello", charset: .usASCII)
+
+                #expect(body.text(of: "plain") == "Hello")
+            }
+
+            @Test
+            func `an alternative without a charset is read as US-ASCII`() throws {
+                let part = IETF.RFC.`2046`.BodyPart(
+                    contentType: try .init(type: "text", subtype: "plain"),
+                    text: "Hello"
+                )
+                let boundary = try IETF.RFC.`2046`.Multipart.mixed(parts: [part]).boundary
+                let body = Email.Body.multipart(
+                    try .init(subtype: .alternative, parts: [part], boundary: boundary)
+                )
+
+                #expect(body.text(of: "plain") == "Hello")
+            }
         }
     }
 }
