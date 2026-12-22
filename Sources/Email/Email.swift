@@ -36,6 +36,9 @@ public struct Email: Hashable, Sendable, CustomDebugStringConvertible {
         guard !to.isEmpty else {
             throw .emptyRecipients
         }
+        if let header = additionalHeaders.first(where: { Self.statedFields.contains($0.name) }) {
+            throw .statedHeader(header.name)
+        }
 
         self.to = to
         self.from = from
@@ -46,6 +49,15 @@ public struct Email: Hashable, Sendable, CustomDebugStringConvertible {
         self.subject = String(subject)
         self.body = body
         self.additionalHeaders = additionalHeaders
+    }
+}
+
+extension Email {
+
+    private static var statedFields: Set<IETF.RFC.`5322`.Header.Name> {
+        IETF.RFC.`5322`.Message.statedFields
+            .subtracting([.messageId])
+            .union([.contentType, .contentTransferEncoding])
     }
 }
 

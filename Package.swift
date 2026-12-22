@@ -104,7 +104,7 @@ let package = Package(
                 .product(name: "IETF RFC 2047", package: "ietf-rfc-2047", condition: .when(traits: ["EmailReceived"])),
                 .product(name: "IETF RFC 2183", package: "ietf-rfc-2183", condition: .when(traits: ["EmailReceived"])),
                 .product(name: "IETF RFC 2231", package: "ietf-rfc-2231", condition: .when(traits: ["EmailReceived"])),
-                .product(name: "IETF RFC 5322", package: "ietf-rfc-5322", condition: .when(traits: ["EmailReceived"])),
+                .product(name: "IETF RFC 6531", package: "ietf-rfc-6531", condition: .when(traits: ["EmailReceived"])),
                 .product(name: "WHATWG Encoding", package: "whatwg-encoding", condition: .when(traits: ["EmailReceived"])),
             ]
         ),

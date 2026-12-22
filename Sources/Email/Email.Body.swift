@@ -51,10 +51,11 @@ extension Email.Body {
     public var transferEncoding: IETF.RFC.`2045`.ContentTransferEncoding? {
         switch self {
         case .text(let bytes, _), .html(let bytes, _):
-            return bytes.allSatisfy { $0.bitPattern < 0x80 } ? .sevenBit : .eightBit
+            return IETF.RFC.`2046`.BodyPart.Content(text: bytes).textTransferEncoding
 
-        case .multipart:
-            return nil
+        case .multipart(let multipart):
+            let encoding = multipart.transferEncoding
+            return encoding == .sevenBit ? nil : encoding
         }
     }
 
@@ -78,18 +79,12 @@ extension Email.Body {
 
 extension Email.Body {
 
-    public static func text(
-        _ content: some StringProtocol,
-        charset: IETF.RFC.`2045`.Charset = .utf8
-    ) -> Self {
-        .text(content.utf8.map(Byte.init(bitPattern:)), charset: charset)
+    public static func text(_ content: some StringProtocol) -> Self {
+        .text(content.utf8.map(Byte.init(bitPattern:)), charset: .utf8)
     }
 
-    public static func html(
-        _ content: some StringProtocol,
-        charset: IETF.RFC.`2045`.Charset = .utf8
-    ) -> Self {
-        .html(content.utf8.map(Byte.init(bitPattern:)), charset: charset)
+    public static func html(_ content: some StringProtocol) -> Self {
+        .html(content.utf8.map(Byte.init(bitPattern:)), charset: .utf8)
     }
 }
 
@@ -98,7 +93,10 @@ extension Email.Body {
     var bytes: [Byte] {
         switch self {
         case .text(let bytes, _), .html(let bytes, _):
-            return bytes
+            let content = IETF.RFC.`2046`.BodyPart.Content(text: bytes)
+            return content.textTransferEncoding == .quotedPrintable
+                ? IETF.RFC.`2046`.QuotedPrintable.encode(content.rawValue)
+                : content.rawValue
 
         case .multipart(let multipart):
             return [Byte](multipart)
@@ -119,27 +117,25 @@ extension Email.Body {
         let subtype = subtype.lowercased()
         switch self {
         case .text(let bytes, let charset):
-            guard subtype == "plain", Self.readable(charset, nil) else { return nil }
+            guard subtype == "plain", Self.readable(charset) else { return nil }
             return String(decoding: bytes.map(\.bitPattern), as: UTF8.self)
 
         case .html(let bytes, let charset):
-            guard subtype == "html", Self.readable(charset, nil) else { return nil }
+            guard subtype == "html", Self.readable(charset) else { return nil }
             return String(decoding: bytes.map(\.bitPattern), as: UTF8.self)
 
         case .multipart(let multipart):
             guard multipart.subtype == .alternative else { return nil }
             let part = multipart.parts.first(where: { part in
-                part.contentType?.type.description == "text" && part.contentType?.subtype.description == subtype
+                let type = part.contentType ?? .textPlain
+                return type.isText && type.subtype.description == subtype
             })
-            guard let part, Self.readable(part.contentType?.charset ?? .usASCII, part.transferEncoding) else { return nil }
+            guard let part, Self.readable(part.contentType?.charset ?? .usASCII) else { return nil }
             return part.content.description
         }
     }
 
-    static func readable(_ charset: IETF.RFC.`2045`.Charset, _ encoding: IETF.RFC.`2045`.ContentTransferEncoding?) -> Bool {
-        switch encoding {
-        case nil, .sevenBit, .eightBit, .binary: charset == .utf8 || charset == .usASCII
-        case .quotedPrintable, .base64: false
-        }
+    static func readable(_ charset: IETF.RFC.`2045`.Charset) -> Bool {
+        charset == .utf8 || charset == .usASCII
     }
 }

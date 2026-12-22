@@ -1,4 +1,5 @@
 public import IETF_RFC_2046
+public import IETF_RFC_5322
 
 extension Email {
 
@@ -7,6 +8,8 @@ extension Email {
         case emptyRecipients
 
         case multipart(IETF.RFC.`2046`.Multipart.Error)
+
+        case statedHeader(IETF.RFC.`5322`.Header.Name)
     }
 }
 
@@ -18,6 +21,9 @@ extension Email.Error: CustomStringConvertible {
 
         case .multipart(let error):
             return "Failed to construct multipart body: \(error)"
+
+        case .statedHeader(let name):
+            return "The email states \(name) itself; it is not an additional header"
         }
     }
 }

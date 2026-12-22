@@ -66,4 +66,20 @@ struct `Interchange Tests` {
         #expect(email.rfc5322 == nil)
         #expect(email.rfc6531.address == "用户@example.com")
     }
+
+    @Test
+    func `a display name that holds an angle address is read back as a name`() throws {
+        let written = Email.Address(
+            displayName: "x <y@z.com>",
+            localPart: try .init("a"),
+            domain: try .init("b.com")
+        )
+
+        let read = try Email.Address(written.description)
+
+        #expect(read.address == "a@b.com")
+        #expect(read.displayName == "x <y@z.com>")
+        #expect(written.rfc5322.map(\.description) == written.description)
+        #expect(try written.rfc5322.map { try IETF.RFC.`5322`.Mailbox($0.description).address } == "a@b.com")
+    }
 }

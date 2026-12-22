@@ -21,8 +21,14 @@ extension Email {
             } catch {
                 throw .address(error)
             }
-            guard address.displayName == nil, address.address == lowercased else {
+            let localPart = "\(address.localPart)@"
+            guard address.displayName == nil, lowercased.hasPrefix(localPart),
+                !lowercased.dropFirst(localPart.count).contains(">")
+            else {
                 throw .displayName
+            }
+            guard address.address.utf8.count <= Self.limit else {
+                throw .length(address.address.utf8.count)
             }
             self.address = address
         }

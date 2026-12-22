@@ -189,4 +189,77 @@
             #expect(`Email.Received Tests`.Test.message(["", "x"]).addresses("From").isEmpty)
         }
     }
+
+    extension `Email.Received Tests`.Test.`Edge Case` {
+        @Test
+        func `a UTF-8 subject that holds U+FFFD stays UTF-8`() {
+            let message = `Email.Received Tests`.Test.message(["Subject: a\u{FFFD}é", "", "x"])
+
+            #expect(message.subject == "a\u{FFFD}é")
+        }
+
+        @Test
+        func `internationalized addresses and groups are read`() {
+            let message = `Email.Received Tests`.Test.message([
+                "To: 用户@example.com, a@example.com",
+                "Cc: Team: b@example.com, \"C\" <c@example.com>;, d@example.com",
+                "Bcc: undisclosed-recipients:;",
+                "",
+                "x",
+            ])
+
+            #expect(message.addresses("To") == ["用户@example.com", "a@example.com"])
+            #expect(message.addresses("Cc") == ["b@example.com", "c@example.com", "d@example.com"])
+            #expect(message.addresses("Bcc") == [])
+        }
+
+        @Test
+        func `a named text part that is neither plain nor HTML is an attachment`() {
+            let message = `Email.Received Tests`.Test.message([
+                "Content-Type: text/csv; name=a.csv",
+                "",
+                "1,2",
+            ])
+
+            #expect(message.attachments.map(\.filename) == ["a.csv"])
+            #expect(message.text == nil)
+        }
+
+        @Test
+        func `an attachment named in raw UTF-8 is not the letter's text`() {
+            let message = `Email.Received Tests`.Test.message([
+                "Content-Type: text/plain",
+                "Content-Disposition: attachment; filename=\"café.txt\"",
+                "",
+                "secret",
+            ])
+
+            #expect(message.text == nil)
+            #expect(message.attachments.map(\.filename) == ["café.txt"])
+        }
+
+        @Test
+        func `a PDF named in raw UTF-8 stays a PDF`() {
+            let message = `Email.Received Tests`.Test.message([
+                "Content-Type: application/pdf; name=\"café.pdf\"",
+                "",
+                "%PDF",
+            ])
+
+            #expect(message.text == nil)
+            #expect(message.attachments.map(\.filename) == ["café.pdf"])
+            #expect(message.attachments.map(\.type.isText) == [false])
+        }
+
+        @Test
+        func `a malformed parameter does not lose the name beside it`() {
+            let message = `Email.Received Tests`.Test.message([
+                "Content-Type: application/pdf; foo*=bar; name=ok.pdf",
+                "",
+                "%PDF",
+            ])
+
+            #expect(message.attachments.map(\.filename) == ["ok.pdf"])
+        }
+    }
 #endif

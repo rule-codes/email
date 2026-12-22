@@ -80,3 +80,18 @@ extension `Email.Account Tests`.Test.`Edge Case` {
         #expect(try Email.Account(address).description == address.lowercased())
     }
 }
+
+extension `Email.Account Tests`.Test.`Edge Case` {
+    @Test
+    func `a Unicode domain is an account, the same as its ASCII form`() throws {
+        let account = try Email.Account("a@münchen.de")
+
+        #expect(account.description == "a@xn--mnchen-3ya.de")
+        #expect(try account == Email.Account("a@xn--mnchen-3ya.de"))
+    }
+
+    @Test(arguments: ["<a@münchen.de>", "<a@b.com>", "n<a@b.com>"])
+    func `angle brackets are still refused`(text: String) {
+        #expect(throws: Email.Account.Error.displayName) { try Email.Account(text) }
+    }
+}

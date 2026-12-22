@@ -5,7 +5,7 @@
     public import IETF_RFC_2046
     import IETF_RFC_2183
     import IETF_RFC_2231
-    import IETF_RFC_5322
+    import IETF_RFC_6531
 
     extension Email {
 
@@ -54,8 +54,9 @@
 
         private static func mailbox(_ field: String) -> String? {
             guard let address = address(field), address.contains("@"), !address.contains("<"), !address.contains(">") else { return nil }
-            do throws(IETF.RFC.`5322`.Mailbox.Error) {
-                return try IETF.RFC.`5322`.Mailbox(address).address.lowercased()
+            do throws(IETF.RFC.`6531`.Mailbox.Error) {
+                let mailbox = try IETF.RFC.`6531`.Mailbox(address)
+                return (address.utf8.allSatisfy { $0 < 0x80 } ? mailbox.address : address).lowercased()
             } catch {
                 return nil
             }
@@ -68,6 +69,8 @@
             var escaped = false
             var comments = 0
             var angle = false
+            var group = false
+            var closed = false
             for character in raw {
                 if escaped {
                     if comments == 0 { field.append(character) }
@@ -103,19 +106,43 @@
                         angle = false
                     }
                     if character == ",", !angle {
-                        guard let address = mailbox(field) else { return nil }
-                        addresses.append(address)
+                        if !(closed || group) || !isBlank(field) {
+                            guard !closed, let address = mailbox(field) else { return nil }
+                            addresses.append(address)
+                        }
+                        closed = false
                         field = ""
                         continue
                     }
-                    if character == ":" || character == ";" { return nil }
+                    if character == ":", !angle {
+                        guard !group, !closed, !isBlank(field) else { return nil }
+                        group = true
+                        field = ""
+                        continue
+                    }
+                    if character == ";", !angle {
+                        guard group else { return nil }
+                        if !isBlank(field) {
+                            guard let address = mailbox(field) else { return nil }
+                            addresses.append(address)
+                        }
+                        group = false
+                        closed = true
+                        field = ""
+                        continue
+                    }
                 }
                 field.append(character)
             }
-            guard !quoted, !escaped, comments == 0, !angle else { return nil }
+            guard !quoted, !escaped, comments == 0, !angle, !group else { return nil }
+            if closed { return isBlank(field) ? addresses : nil }
             guard let address = mailbox(field) else { return nil }
             addresses.append(address)
             return addresses
+        }
+
+        private static func isBlank(_ field: String) -> Bool {
+            field.allSatisfy(\.isWhitespace)
         }
 
         private static func address(_ field: String) -> String? {
@@ -229,10 +256,12 @@
             return attachments
         }
 
-        static func disposition(_ leaf: IETF.RFC.`2046`.Entity) -> IETF.RFC.`2183`.ContentDisposition? {
+        static func disposition(_ leaf: IETF.RFC.`2046`.Entity) -> IETF.RFC.`2183`.DispositionType? {
             leaf["Content-Disposition"].flatMap { value in
-                do throws(IETF.RFC.`2183`.ContentDisposition.Error) {
-                    return try IETF.RFC.`2183`.ContentDisposition(ascii: value)
+                var type = value.prefix { $0.bitPattern != 0x3B }
+                while type.last?.bitPattern == 0x20 || type.last?.bitPattern == 0x09 { type.removeLast() }
+                do throws(IETF.RFC.`2183`.DispositionType.Error) {
+                    return try IETF.RFC.`2183`.DispositionType(ascii: type)
                 } catch {
                     return nil
                 }
@@ -241,21 +270,21 @@
 
         static func isAttachment(_ leaf: IETF.RFC.`2046`.Entity) -> Bool {
             let disposition = Self.disposition(leaf)
-            if disposition?.type == .attachment { return true }
-            if leaf.contentType.isText { return disposition != nil && filename(leaf) != nil }
-            return true
+            if disposition == .attachment { return true }
+            guard leaf.contentType.isText else { return true }
+            guard filename(leaf) != nil else { return false }
+            return disposition != nil || !["plain", "html"].contains(leaf.contentType.subtype.description)
         }
 
         static func filename(_ leaf: IETF.RFC.`2046`.Entity) -> String? {
-            let disposition = Self.disposition(leaf)
-            let fromDisposition: [(name: String, value: String)] =
-                (disposition?.filename.map { [(name: "filename", value: $0.value)] } ?? [])
-                + (disposition?.parameters.extensionParameters.map { (name: $0.key.description, value: $0.value.description) } ?? [])
-            let fromType = leaf.contentType.parameters.map { (name: $0.key.description, value: $0.value) }
-            return parameter("filename", fromDisposition) ?? parameter("name", fromType)
+            parameter("filename", leaf["Content-Disposition"]) ?? parameter("name", leaf["Content-Type"])
         }
 
-        static func parameter(_ name: String, _ pairs: [(name: String, value: String)]) -> String? {
+        static func parameter(_ name: String, _ field: [Byte]?) -> String? {
+            guard let field else { return nil }
+            let pairs = IETF.RFC.`2045`.Parameter.attributes(field).filter { pair in
+                pair.name.prefix { $0 != "*" }.lowercased() == name
+            }
             do throws(IETF.RFC.`2231`.Parameter.Error) {
                 return try IETF.RFC.`2231`.Parameters(pairs)[name].map { parameter in
                     Email.Received.Decoding.header(

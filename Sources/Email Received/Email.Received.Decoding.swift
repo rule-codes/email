@@ -22,14 +22,8 @@
         }
 
         static func raw(_ octets: [Byte]) -> String {
-            let utf8 = WHATWG.Encoding.Encoding.utf8.decode(octets)
-            return holdsReplacementCharacter(utf8.utf8) ? WHATWG.Encoding.Encoding.windows1252.decode(octets) : utf8
-        }
-
-        private static func holdsReplacementCharacter(_ units: String.UTF8View) -> Bool {
-            zip(units, zip(units.dropFirst(), units.dropFirst(2))).contains { first, rest in
-                first == 0xEF && rest.0 == 0xBF && rest.1 == 0xBD
-            }
+            let isUTF8 = String(validating: octets.lazy.map(\.bitPattern), as: UTF8.self) != nil
+            return (isUTF8 ? WHATWG.Encoding.Encoding.utf8 : .windows1252).decode(octets)
         }
 
         static func header(_ value: [Byte]) -> String {

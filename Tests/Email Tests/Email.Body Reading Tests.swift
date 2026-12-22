@@ -1,3 +1,4 @@
+import Byte
 import IETF_RFC_2045
 import IETF_RFC_2046
 import Testing
@@ -39,7 +40,7 @@ extension Email.Body {
 
             @Test
             func `a US-ASCII body is read`() {
-                let body: Email.Body = .text("Hello", charset: .usASCII)
+                let body: Email.Body = .text([Byte](utf8: "Hello"), charset: .usASCII)
 
                 #expect(body.text(of: "plain") == "Hello")
             }
@@ -58,5 +59,19 @@ extension Email.Body {
                 #expect(body.text(of: "plain") == "Hello")
             }
         }
+    }
+}
+
+extension Email.Body.Reading.Unit {
+    @Test
+    func `the text of a part is read whatever its transfer encoding, and without a content type`() throws {
+        let encoded = IETF.RFC.`2046`.BodyPart(
+            headers: .init(contentType: .textPlainUTF8, contentTransferEncoding: .base64),
+            content: .init("Grüße")
+        )
+        let untyped = IETF.RFC.`2046`.BodyPart(headers: .init(), content: .init("Hello"))
+
+        #expect(Email.Body.multipart(try .init(subtype: .alternative, parts: [encoded], boundary: try .init("b"))).text(of: "plain") == "Grüße")
+        #expect(Email.Body.multipart(try .init(subtype: .alternative, parts: [untyped], boundary: try .init("b"))).text(of: "plain") == "Hello")
     }
 }
