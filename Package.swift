@@ -204,8 +204,8 @@ let package = Package(
                 .target(name: "Email Test Support"),
                 .target(name: "Email"),
                 .product(name: "IETF RFC 5322", package: "ietf-rfc-5322"),
-                .product(name: "File System", package: "file-system"),
-                .product(name: "File System Test Support", package: "file-system"),
+                .product(name: "File System", package: "file-system", condition: .when(traits: ["FileSystem"])),
+                .product(name: "File System Test Support", package: "file-system", condition: .when(traits: ["FileSystem"])),
             ]
         ),
         .testTarget(
@@ -213,8 +213,8 @@ let package = Package(
             dependencies: [
                 .target(name: "Email"),
                 .target(name: "Email JSON"),
-                .product(name: "Either", package: "either"),
-                .product(name: "JSON", package: "json"),
+                .product(name: "Either", package: "either", condition: .when(traits: ["JSON"])),
+                .product(name: "JSON", package: "json", condition: .when(traits: ["JSON"])),
                 .product(name: "IETF RFC 6531", package: "ietf-rfc-6531"),
             ]
         ),
@@ -223,7 +223,7 @@ let package = Package(
             dependencies: [
                 .target(name: "Email"),
                 .target(name: "Email Form"),
-                .product(name: "Form", package: "form"),
+                .product(name: "Form", package: "form", condition: .when(traits: ["Form"])),
             ]
         ),
     ],
