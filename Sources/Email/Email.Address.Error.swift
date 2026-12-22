@@ -2,7 +2,7 @@ public import IETF_RFC_6531
 
 extension Email.Address {
 
-    public enum Error: Swift::Error, Sendable, Equatable {
+    public enum Error: Swift::Error, Equatable {
         case rfc6531(IETF.RFC.`6531`.Mailbox.Error)
     }
 }

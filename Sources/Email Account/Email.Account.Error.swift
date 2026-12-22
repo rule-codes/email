@@ -3,7 +3,7 @@ public import IETF_RFC_6531
 
 extension Email.Account {
 
-    public enum Error: Swift.Error, Equatable, Sendable {
+    public enum Error: Swift.Error, Equatable {
 
         case length(Int)
 

@@ -2,7 +2,7 @@ public import Email
 
 extension Email {
 
-    public struct Undelivered: Swift.Error, Hashable, Sendable {
+    public struct Undelivered: Swift.Error, Hashable {
 
         public let reason: String
 

@@ -4,7 +4,7 @@ public import IETF_RFC_6531
 
 extension Email.Conversion {
 
-    public enum Error: Swift::Error, Sendable {
+    public enum Error: Swift::Error {
 
         case address(IETF.RFC.`6531`.Mailbox.ConversionError)
 
@@ -17,3 +17,5 @@ extension Email.Conversion {
         case messageID(IETF.RFC.`5322`.Message.ID.Error)
     }
 }
+
+extension Email.Conversion.Error: Swift.Equatable {}

@@ -2,7 +2,7 @@ public import IETF_RFC_2046
 
 extension Email {
 
-    public enum Error: Swift::Error, Hashable, Sendable {
+    public enum Error: Swift::Error, Hashable {
 
         case emptyRecipients
 
