@@ -55,7 +55,7 @@ extension Email.Address {
 
     public var rfc5321: IETF.RFC.`5321`.EmailAddress? {
         do throws(IETF.RFC.`6531`.Mailbox.ConversionError) {
-            return try IETF.RFC.`5321`.EmailAddress(canonical)
+            return try canonical.rfc5321
         } catch {
             return nil
         }
@@ -63,7 +63,7 @@ extension Email.Address {
 
     public var rfc5322: IETF.RFC.`5322`.Mailbox? {
         do throws(IETF.RFC.`6531`.Mailbox.ConversionError) {
-            return try IETF.RFC.`5322`.Mailbox(canonical)
+            return try canonical.rfc5322
         } catch {
             return nil
         }
