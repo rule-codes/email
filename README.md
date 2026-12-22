@@ -1,22 +1,87 @@
 # email
 
-Use this package when an app writes, sends or reads email. Start from `Email` for a letter and `Email.Address` for an address, both in the `Email` product, which needs no traits. `Email` converts to an `IETF.RFC.`5322`.Message` with `IETF.RFC.`5322`.Message(from:)`. `Email.Address` is held as an RFC 6531 mailbox and converts to and from the RFC 5321, RFC 5322 and RFC 2822 address types. For `Codable` on `Email` and `Email.Body`, add `Email Foundation Integration`; `Email.Address` is `Codable` on its own. `Email.Body.Builder` writes the text of a plain text body line by line. To read a message you received, start from `Email.Received` in the `Email Received` product with the `EmailReceived` trait. To write the HTML body as views, or to produce an Apple Mail message file, use email-html. To use an email address as an account, use `Email.Account` from the `Email Account` product. To send a letter, write against the `Email.Sender` contract in the `Email Sending` product. In development, send through `Email.Outbox` from the `Email Outbox` product with the `FileSystem` trait, which writes each letter as a file. In tests, send to `Email.Mailbox` from `Email Test Support`, which records each letter.
+Use this package when an app writes, sends or reads email.
 
-## Laws
+Class: composition.
 
-- `Email` needs at least one recipient in `to`. A `Message-ID` among its additional headers becomes the message's ID when it converts to an RFC 5322 message; without one, a random ID at the sender's domain is made. The message states `MIME-Version: 1.0` before its content headers, unless the additional headers already hold a `MIME-Version`.
-- A text or HTML body is sent `7bit` when every byte is ASCII and `8bit` otherwise.
-- `Email.Address` keeps the display name. `Email.Address.matches(_:)` ignores it, compares the domain without regard to case and the local part exactly. `Email.Address.rfc5321` and `Email.Address.rfc5322` are nil when the address holds non-ASCII text.
-- `Email.Body.Builder` joins each line and each loop iteration with a newline. An `if` without `else` that doesn't run still adds an empty line, so the result ends in a newline.
-- `Email.Received` never fails to parse. Malformed parts show up as missing values, not errors.
-- Header text is decoded the same way everywhere. RFC 2047 encoded words decode in their own charset. Octets outside encoded words are read as UTF-8, and as Windows-1252 if they aren't valid UTF-8. An encoded word that can't be decoded is kept as written.
-- `Email.Received.text` and `Email.Received.html` are the first plain and HTML text parts that aren't attachments. The search goes through nested multiparts and into forwarded messages. A body decodes in its declared charset. With no charset, or one that isn't known, it falls back to UTF-8 and then Windows-1252.
-- A part is an attachment when its disposition is `attachment`, or when it isn't text at all, so an inline image counts. A text part counts only if it has both a `Content-Disposition` and a filename.
-- An attachment's filename comes from the `filename` disposition parameter, with RFC 2231 continuations and charsets, and otherwise from the `name` parameter of its content type. Encoded words in either are decoded.
-- `Email.Received.attachments` holds only attachments whose transfer encoding decodes. The rest are counted by `Email.Received.undecodableAttachmentCount`.
-- `Email.Received.addresses(_:)` matches the header name without regard to case and lowercases every address it returns. It returns nothing at all when the header is missing or appears more than once, when it holds a group, or when any one mailbox is not a valid address. Comments and display names, quoted or encoded, are never read as addresses.
-- `Email.Account` lowercases the whole address, the local part too, and then checks it: at most 254 bytes, no control byte and no space, a valid `Email.Address`, and the bare address without a display name or angle brackets.
-- `Email.Sender.send(_:)` either hands the letter on, or throws `Email.Undelivered`.
-- `Email.Outbox` writes each letter as an RFC 5322 message to `Letter.eml` in its folder, or to the first free name beside it: `Letter 2.eml`, then `Letter 3.eml`. Each file is written whole and created exclusively, so no letter overwrites another file. The folder is created when needed.
-- `Email.Mailbox` records each letter it is sent, oldest first. A mailbox made with a failure throws that failure for every letter and records nothing.
-- `Email.Address` is a JSON string, the mailbox text, when the trait `JSON` is on (product `Email JSON`). From a `JSON` it fails with `Either.left` holding the `JSON.Error` when the value is not a string, and with `Either.right` holding `IETF.RFC.`6531`.Mailbox.Error` when the string is invalid; its coder, `Email.Address.Coder`, makes it `JSON.Coded` and reads an invalid string as a `JSON.Error.typeMismatch`.
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+
+## Install
+
+- `.package(url: "https://github.com/rule-codes/email", branch: "main")`
+- `.product(name: "Email", package: "email")`
+- `.product(name: "Email Foundation Integration", package: "email")`
+- `.product(name: "Email Received", package: "email")`
+- `.product(name: "Email Account", package: "email")`
+- `.product(name: "Email Sending", package: "email")`
+- `.product(name: "Email Outbox", package: "email")`
+- `.product(name: "Email Test Support", package: "email")`
+- `.product(name: "Email JSON", package: "email")`
+- `.product(name: "Email Form", package: "email")`
+
+## Products
+
+- `Email` (library)
+- `Email Foundation Integration` (library)
+- `Email Received` (library)
+- `Email Account` (library)
+- `Email Sending` (library)
+- `Email Outbox` (library)
+- `Email Test Support` (library)
+- `Email JSON` (library)
+- `Email Form` (library)
+
+## Traits
+
+- `EmailReceived`
+- `FileSystem`
+- `JSON`
+- `Form`
+
+## Platforms
+
+- macOS 27
+- iOS 27
+- tvOS 27
+- watchOS 27
+- visionOS 27
+
+## Interface
+
+### Email
+
+- `Email` (struct)
+- `Email.Address` (struct)
+- `Email.Address.Error` (enum)
+- `Email.Body` (enum)
+- `Email.Body.Builder` (enum)
+- `Email.Conversion` (enum)
+- `Email.Conversion.Error` (enum)
+- `Email.Error` (enum)
+
+### Email_Account
+
+- `Email.Account` (struct)
+- `Email.Account.Error` (enum)
+
+### Email_JSON
+
+- `Email.Address.Coder` (struct)
+
+### Email_Outbox
+
+- `Email.Outbox` (struct)
+
+### Email_Received
+
+- `Email.Received` (struct)
+- `Email.Received.Attachment` (struct)
+
+### Email_Sending
+
+- `Email.Sender` (protocol)
+- `Email.Undelivered` (struct)
+
+### Email_Test_Support
+
+- `Email.Mailbox` (class)
