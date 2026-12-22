@@ -13,9 +13,6 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `.product(name: "Email Foundation Integration", package: "email")`
 - `.product(name: "Email Received", package: "email")`
 - `.product(name: "Email Account", package: "email")`
-- `.product(name: "Email Sending", package: "email")`
-- `.product(name: "Email Outbox", package: "email")`
-- `.product(name: "Email Test Support", package: "email")`
 - `.product(name: "Email JSON", package: "email")`
 - `.product(name: "Email Form", package: "email")`
 
@@ -25,16 +22,12 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Email Foundation Integration` (library)
 - `Email Received` (library)
 - `Email Account` (library)
-- `Email Sending` (library)
-- `Email Outbox` (library)
-- `Email Test Support` (library)
 - `Email JSON` (library)
 - `Email Form` (library)
 
 ## Traits
 
 - `EmailReceived`
-- `FileSystem`
 - `JSON`
 - `Form`
 
@@ -68,20 +61,8 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 - `Email.Address.Coder` (struct)
 
-### Email_Outbox
-
-- `Email.Outbox` (struct)
-
 ### Email_Received
 
 - `Email.Received` (struct)
 - `Email.Received.Attachment` (struct)
 
-### Email_Sending
-
-- `Email.Sender` (protocol)
-- `Email.Undelivered` (struct)
-
-### Email_Test_Support
-
-- `Email.Mailbox` (class)

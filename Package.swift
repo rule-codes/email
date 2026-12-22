@@ -16,9 +16,6 @@ let package = Package(
         .library(name: "Email Foundation Integration", targets: ["Email Foundation Integration"]),
         .library(name: "Email Received", targets: ["Email Received"]),
         .library(name: "Email Account", targets: ["Email Account"]),
-        .library(name: "Email Sending", targets: ["Email Sending"]),
-        .library(name: "Email Outbox", targets: ["Email Outbox"]),
-        .library(name: "Email Test Support", targets: ["Email Test Support"]),
         .library(name: "Email JSON", targets: ["Email JSON"]),
         .library(name: "Email Form", targets: ["Email Form"]),
     ],
@@ -26,10 +23,6 @@ let package = Package(
         .trait(
             name: "EmailReceived",
             description: "Email Received and the dependencies only it needs"
-        ),
-        .trait(
-            name: "FileSystem",
-            description: "Email Outbox, over file-system"
         ),
         .trait(
             name: "JSON",
@@ -57,7 +50,6 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/ietf-rfc-5322", branch: "main", traits: ["Coder"]),
         .package(url: "https://github.com/rule-codes/ietf-rfc-6531", branch: "main", traits: ["RFC_2822"]),
         .package(url: "https://github.com/rule-codes/whatwg-encoding", branch: "main"),
-        .package(url: "https://github.com/rule-codes/file-system", branch: "main"),
         .package(url: "https://github.com/rule-codes/json", branch: "main"),
         .package(url: "https://github.com/rule-codes/either", branch: "main"),
         .package(url: "https://github.com/rule-codes/form", branch: "main"),
@@ -116,21 +108,6 @@ let package = Package(
             ]
         ),
         .target(
-            name: "Email Sending",
-            dependencies: [
-                .target(name: "Email")
-            ]
-        ),
-        .target(
-            name: "Email Outbox",
-            dependencies: [
-                .target(name: "Email Sending"),
-                .target(name: "Email"),
-                .product(name: "IETF RFC 5322", package: "ietf-rfc-5322", condition: .when(traits: ["FileSystem"])),
-                .product(name: "File System", package: "file-system", condition: .when(traits: ["FileSystem"])),
-            ]
-        ),
-        .target(
             name: "Email JSON",
             dependencies: [
                 .target(name: "Email"),
@@ -145,13 +122,6 @@ let package = Package(
                 .target(name: "Email"),
                 .product(name: "Form", package: "form", condition: .when(traits: ["Form"])),
             ]
-        ),
-        .target(
-            name: "Email Test Support",
-            dependencies: [
-                .target(name: "Email Sending")
-            ],
-            path: "Tests/Support"
         ),
         .testTarget(
             name: "Email Tests",
@@ -194,18 +164,6 @@ let package = Package(
             dependencies: [
                 .target(name: "Email Account"),
                 .target(name: "Email"),
-            ]
-        ),
-        .testTarget(
-            name: "Email Sending Tests",
-            dependencies: [
-                .target(name: "Email Sending"),
-                .target(name: "Email Outbox"),
-                .target(name: "Email Test Support"),
-                .target(name: "Email"),
-                .product(name: "IETF RFC 5322", package: "ietf-rfc-5322"),
-                .product(name: "File System", package: "file-system", condition: .when(traits: ["FileSystem"])),
-                .product(name: "File System Test Support", package: "file-system", condition: .when(traits: ["FileSystem"])),
             ]
         ),
         .testTarget(
