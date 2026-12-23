@@ -26,7 +26,7 @@
 
     extension Email.Address {
         @frozen
-        public struct Coder: Sendable {
+        public struct Coder {
             @inlinable
             public init() {}
         }
@@ -56,4 +56,6 @@
         @inlinable
         public static var coder: Coder { Coder() }
     }
+
+    extension Email.Address.Coder: Swift.Hashable {}
 #endif

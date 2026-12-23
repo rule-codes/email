@@ -33,3 +33,5 @@ extension Email.Account.Error: CustomStringConvertible {
         }
     }
 }
+
+extension Email.Account.Error: Swift.Hashable {}

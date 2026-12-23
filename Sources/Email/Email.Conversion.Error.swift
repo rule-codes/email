@@ -19,3 +19,5 @@ extension Email.Conversion {
 }
 
 extension Email.Conversion.Error: Swift.Equatable {}
+
+extension Email.Conversion.Error: Swift.Hashable {}

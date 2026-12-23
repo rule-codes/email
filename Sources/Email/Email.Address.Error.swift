@@ -16,3 +16,5 @@ extension Email.Address.Error: CustomStringConvertible {
         }
     }
 }
+
+extension Email.Address.Error: Swift.Hashable {}
