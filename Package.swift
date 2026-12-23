@@ -44,6 +44,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/ietf-rfc-2047", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-2183", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-2231", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-2387", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-2822", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-4648", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-5321", branch: "main"),
@@ -64,6 +65,9 @@ let package = Package(
                 .product(name: "IETF RFC 1123", package: "ietf-rfc-1123"),
                 .product(name: "IETF RFC 2045", package: "ietf-rfc-2045"),
                 .product(name: "IETF RFC 2046", package: "ietf-rfc-2046"),
+                .product(name: "IETF RFC 2183", package: "ietf-rfc-2183"),
+                .product(name: "IETF RFC 2231", package: "ietf-rfc-2231"),
+                .product(name: "IETF RFC 2387", package: "ietf-rfc-2387"),
                 .product(name: "IETF RFC 2822", package: "ietf-rfc-2822"),
                 .product(name: "IETF RFC 4648", package: "ietf-rfc-4648"),
                 .product(name: "IETF RFC 5321", package: "ietf-rfc-5321"),
@@ -96,6 +100,7 @@ let package = Package(
                 .product(name: "IETF RFC 2047", package: "ietf-rfc-2047", condition: .when(traits: ["EmailReceived"])),
                 .product(name: "IETF RFC 2183", package: "ietf-rfc-2183", condition: .when(traits: ["EmailReceived"])),
                 .product(name: "IETF RFC 2231", package: "ietf-rfc-2231", condition: .when(traits: ["EmailReceived"])),
+                .product(name: "IETF RFC 5322", package: "ietf-rfc-5322", condition: .when(traits: ["EmailReceived"])),
                 .product(name: "IETF RFC 6531", package: "ietf-rfc-6531", condition: .when(traits: ["EmailReceived"])),
                 .product(name: "WHATWG Encoding", package: "whatwg-encoding", condition: .when(traits: ["EmailReceived"])),
             ]
@@ -155,8 +160,11 @@ let package = Package(
             dependencies: [
                 .target(name: "Email Received"),
                 .target(name: "Email"),
+                .product(name: "Binary", package: "binary"),
                 .product(name: "Byte", package: "byte"),
+                .product(name: "IETF RFC 1123", package: "ietf-rfc-1123"),
                 .product(name: "IETF RFC 2045", package: "ietf-rfc-2045"),
+                .product(name: "IETF RFC 5322", package: "ietf-rfc-5322"),
             ]
         ),
         .testTarget(

@@ -5,6 +5,7 @@
     public import IETF_RFC_2046
     import IETF_RFC_2183
     import IETF_RFC_2231
+    import IETF_RFC_5322
     import IETF_RFC_6531
 
     extension Email {
@@ -247,13 +248,29 @@
             return count
         }
 
-        public var attachments: [Email.Received.Attachment] {
-            var attachments: [Email.Received.Attachment] = []
+        public var attachments: [Email.Attachment] {
+            var attachments: [Email.Attachment] = []
             Self.forEachLeaf(of: entity) { leaf in
                 guard Self.isAttachment(leaf), let content = leaf.content else { return }
-                attachments.append(.init(filename: Self.filename(leaf), type: leaf.contentType, content: content))
+                attachments.append(
+                    .init(
+                        filename: Self.filename(leaf),
+                        type: leaf.contentType,
+                        content: content,
+                        identifier: Self.identifier(leaf)
+                    )
+                )
             }
             return attachments
+        }
+
+        static func identifier(_ leaf: IETF.RFC.`2046`.Entity) -> IETF.RFC.`5322`.Message.ID? {
+            guard Self.disposition(leaf) != .attachment, let value = leaf["Content-ID"] else { return nil }
+            do throws(IETF.RFC.`5322`.Message.ID.Error) {
+                return try IETF.RFC.`5322`.Message.ID(ascii: value)
+            } catch {
+                return nil
+            }
         }
 
         static func disposition(_ leaf: IETF.RFC.`2046`.Entity) -> IETF.RFC.`2183`.DispositionType? {
