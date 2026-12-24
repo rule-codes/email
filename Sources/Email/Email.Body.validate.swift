@@ -161,6 +161,6 @@ extension Email.Body {
     private static func isQuotable(_ filename: String) -> Bool {
         filename.utf8.count <= 60
             && filename.utf8.allSatisfy { (0x20...0x7E).contains($0) }
-            && !filename.contains("=?")
+            && !zip(filename.utf8, filename.utf8.dropFirst()).contains { $0 == UInt8(ascii: "=") && $1 == UInt8(ascii: "?") }
     }
 }
