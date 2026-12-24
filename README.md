@@ -13,8 +13,8 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `.product(name: "Email Foundation Integration", package: "email")`
 - `.product(name: "Email Received", package: "email")`
 - `.product(name: "Email Account", package: "email")`
-- `.product(name: "Email JSON", package: "email")`
-- `.product(name: "Email Form", package: "email")`
+- `.product(name: "Email JSON", package: "email")`, which needs `traits: ["JSON"]` on the `.package` line
+- `.product(name: "Email Form", package: "email")`, which needs `traits: ["Form"]` on the `.package` line
 
 ## Products
 
@@ -46,8 +46,10 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Email` (struct)
 - `Email.Address` (struct)
 - `Email.Address.Error` (enum)
+- `Email.Attachment` (struct)
 - `Email.Body` (enum)
 - `Email.Body.Builder` (enum)
+- `Email.Body.Error` (enum)
 - `Email.Conversion` (enum)
 - `Email.Conversion.Error` (enum)
 - `Email.Error` (enum)
@@ -64,5 +66,3 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 ### Email_Received
 
 - `Email.Received` (struct)
-- `Email.Received.Attachment` (struct)
-
