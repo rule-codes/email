@@ -12,6 +12,8 @@ extension Email.Conversion {
 
         case header(IETF.RFC.`5322`.Header.Value.Error)
 
+        case headerField(IETF.RFC.`5322`.Header.Name)
+
         case message(IETF.RFC.`5322`.Message.Error)
 
         case messageID(IETF.RFC.`5322`.Message.ID.Error)

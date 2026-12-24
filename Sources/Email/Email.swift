@@ -55,9 +55,7 @@ public struct Email: Hashable, Sendable, CustomDebugStringConvertible {
 extension Email {
 
     private static var statedFields: Set<IETF.RFC.`5322`.Header.Name> {
-        IETF.RFC.`5322`.Message.statedFields
-            .subtracting([.messageId])
-            .union([.contentType, .contentTransferEncoding])
+        [.from, .to, .cc, .bcc, .replyTo, .date, .subject, .contentType, .contentTransferEncoding]
     }
 }
 

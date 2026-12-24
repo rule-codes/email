@@ -22,9 +22,9 @@ struct `Conversion Tests` {
 
         let message = try IETF.RFC.`5322`.Message(from: email)
 
-        #expect(message.from.address == "sender@example.com")
-        #expect(message.to.count == 1)
-        #expect(message.to[0].address == "recipient@example.com")
+        #expect(message.originator.from.addresses[0].mailboxes[0].address == "sender@example.com")
+        #expect(message.destination.to?.addresses.count == 1)
+        #expect(message.destination.to?.addresses[0].mailboxes[0].address == "recipient@example.com")
         #expect(message.subject == "Test Email")
         #expect(String(decoding: message.body, as: UTF8.self) == "Hello, World!")
 
@@ -91,9 +91,9 @@ struct `Conversion Tests` {
 
         let message = try IETF.RFC.`5322`.Message(from: email)
 
-        #expect(message.replyTo?.address == "reply@example.com")
-        #expect(message.cc?.count == 1)
-        #expect(message.cc?[0].address == "cc@example.com")
+        #expect(message.replyTo?.addresses[0].mailboxes[0].address == "reply@example.com")
+        #expect(message.destination.cc?.addresses.count == 1)
+        #expect(message.destination.cc?.addresses[0].mailboxes[0].address == "cc@example.com")
 
         let rendered = String(message)
         #expect(rendered.contains("Reply-To: reply@example.com"))
@@ -136,9 +136,9 @@ struct `Conversion Tests` {
 
         let message = try IETF.RFC.`5322`.Message(from: email)
 
-        #expect(message.messageId.description.hasPrefix("<"))
-        #expect(message.messageId.description.hasSuffix("@example.com>"))
-        #expect(message.messageId.description.contains("@"))
+        #expect(message.messageId?.description.hasPrefix("<") == true)
+        #expect(message.messageId?.description.hasSuffix("@example.com>") == true)
+        #expect(message.messageId?.description.contains("@") == true)
     }
 
     @Test
@@ -156,7 +156,7 @@ struct `Conversion Tests` {
 
         let message = try IETF.RFC.`5322`.Message(from: email)
 
-        #expect(message.messageId.description == "<thread-42@example.org>")
+        #expect(message.messageId?.description == "<thread-42@example.org>")
         let rendered = String(message)
         #expect(rendered.split(separator: "\r\n").filter { $0.hasPrefix("Message-ID:") }.count == 1)
     }
@@ -231,8 +231,8 @@ struct `Conversion Tests` {
 
         let message = try IETF.RFC.`5322`.Message(from: email)
 
-        #expect(message.cc?.map(\.address) == ["cc@example.com", "cc2@example.com"])
-        #expect(message.bcc?.map(\.address) == ["bcc@example.com"])
+        #expect(message.destination.cc?.addresses.flatMap(\.mailboxes).map(\.address) == ["cc@example.com", "cc2@example.com"])
+        #expect(message.destination.bcc?.addresses.flatMap(\.mailboxes).map(\.address) == ["bcc@example.com"])
         #expect(
             email.debugDescription
                 == "From: from@example.com To: to@example.com Reply-To: reply@example.com "
@@ -248,5 +248,29 @@ struct `Conversion Tests` {
             Email.Address.Error.rfc6531(.missingAtSign).description
                 .hasPrefix("Not representable as an RFC 6531 mailbox: ")
         )
+    }
+
+    @Test
+    func `the headers with fields of their own are read into them`() throws {
+        let email = try Email(
+            to: [Email.Address(rfc6531: try IETF.RFC.`6531`.Mailbox("recipient@example.com"))],
+            from: Email.Address(rfc6531: try IETF.RFC.`6531`.Mailbox("sender@example.com")),
+            date: IETF.RFC.`5322`.DateTime(secondsSinceEpoch: 1_609_459_200),
+            subject: "Threaded",
+            body: "Hello",
+            additionalHeaders: [
+                .init(name: .inReplyTo, value: try .init("<1@example.com>")),
+                .init(name: .references, value: try .init("<0@example.com> <1@example.com>")),
+                .init(name: .sender, value: try .init("desk@example.com")),
+                .init(name: .keywords, value: try .init("one, two")),
+            ]
+        )
+
+        let message = try IETF.RFC.`5322`.Message(from: email)
+
+        #expect(message.inReplyTo?.ids.count == 1)
+        #expect(message.references?.ids.count == 2)
+        #expect(message.originator.sender?.description == "desk@example.com")
+        #expect(message.keywords.first?.phrases.count == 2)
     }
 }
