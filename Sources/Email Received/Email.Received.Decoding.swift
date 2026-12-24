@@ -22,8 +22,19 @@
         }
 
         static func raw(_ octets: [Byte]) -> String {
-            let isUTF8 = String(validating: octets.lazy.map(\.bitPattern), as: UTF8.self) != nil
-            return (isUTF8 ? WHATWG.Encoding.Encoding.utf8 : .windows1252).decode(octets)
+            (isUTF8(octets) ? WHATWG.Encoding.Encoding.utf8 : .windows1252).decode(octets)
+        }
+
+        private static func isUTF8(_ octets: [Byte]) -> Bool {
+            var units = octets.lazy.map(\.bitPattern).makeIterator()
+            var decoder = UTF8()
+            while true {
+                switch decoder.decode(&units) {
+                case .scalarValue: continue
+                case .emptyInput: return true
+                case .error: return false
+                }
+            }
         }
 
         static func header(_ value: [Byte]) -> String {

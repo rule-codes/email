@@ -14,6 +14,7 @@ extension Email.Body {
         attachments: [Email.Attachment]
     ) throws(Error) {
         try Self.validate(attachments, html: html)
+        guard text != nil || html != nil else { throw .empty }
 
         let shown = attachments.filter { $0.identifier != nil }
         let listed = attachments.filter { $0.identifier == nil }

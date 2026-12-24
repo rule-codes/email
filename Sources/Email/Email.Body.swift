@@ -51,7 +51,7 @@ extension Email.Body {
     public var transferEncoding: IETF.RFC.`2045`.ContentTransferEncoding? {
         switch self {
         case .text(let bytes, _), .html(let bytes, _):
-            return IETF.RFC.`2046`.BodyPart.Content(text: bytes).textTransferEncoding
+            return IETF.RFC.`2046`.BodyPart.Content(bytes).textTransferEncoding
 
         case .multipart(let multipart):
             let encoding = multipart.transferEncoding
