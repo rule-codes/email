@@ -26,7 +26,7 @@ let package = Package(
         ),
         .trait(
             name: "JSON",
-            description: "Email JSON: Email.Address as a JSON string, over json"
+            description: "Email JSON: Email.Address and Email.Account as JSON strings, over json"
         ),
         .trait(
             name: "Form",
@@ -116,6 +116,7 @@ let package = Package(
             name: "Email JSON",
             dependencies: [
                 .target(name: "Email"),
+                .target(name: "Email Account"),
                 .product(name: "Either", package: "either", condition: .when(traits: ["JSON"])),
                 .product(name: "JSON", package: "json", condition: .when(traits: ["JSON"])),
                 .product(name: "IETF RFC 6531", package: "ietf-rfc-6531", condition: .when(traits: ["JSON"])),
@@ -178,6 +179,7 @@ let package = Package(
             name: "Email JSON Tests",
             dependencies: [
                 .target(name: "Email"),
+                .target(name: "Email Account"),
                 .target(name: "Email JSON"),
                 .product(name: "Either", package: "either", condition: .when(traits: ["JSON"])),
                 .product(name: "JSON", package: "json", condition: .when(traits: ["JSON"])),
