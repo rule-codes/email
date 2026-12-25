@@ -47,6 +47,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Email.Address` (struct)
 - `Email.Address.Error` (enum)
 - `Email.Attachment` (struct)
+- `Email.Attachment.Filename` (struct)
 - `Email.Body` (enum)
 - `Email.Body.Builder` (enum)
 - `Email.Body.Error` (enum)

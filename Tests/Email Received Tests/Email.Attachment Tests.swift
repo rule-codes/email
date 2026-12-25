@@ -33,7 +33,7 @@
                 identifier: IETF.RFC.`5322`.Message.ID? = nil
             ) throws -> Email.Attachment {
                 Email.Attachment(
-                    filename: filename,
+                    filename: filename.map { Email.Attachment.Filename($0) },
                     type: try IETF.RFC.`2045`.ContentType(type: type, subtype: subtype),
                     content: (0..<octets).map { Byte(bitPattern: UInt8(truncatingIfNeeded: $0)) },
                     identifier: identifier
@@ -163,6 +163,14 @@
     }
 
     extension `Email.Attachment Tests`.Test.`Edge Case` {
+
+        @Test
+        func `a filename keeps the text it was given`() {
+            let name: Email.Attachment.Filename = "../café.pdf"
+
+            #expect(name == Email.Attachment.Filename("../café.pdf"))
+            #expect(name.description == "../café.pdf")
+        }
 
         @Test
         func `a letter without text and HTML is refused`() {

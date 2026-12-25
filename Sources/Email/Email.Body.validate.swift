@@ -134,10 +134,8 @@ extension Email.Body {
         )
     }
 
-    // swift-linter:disable:next raw concept
-    // REASON: the attachment's name on its way into the header; see Email.Attachment.filename.
-    private static func parameters(filename: String?) -> IETF.RFC.`2183`.Parameters {
-        guard let filename else { return .init() }
+    private static func parameters(filename: Email.Attachment.Filename?) -> IETF.RFC.`2183`.Parameters {
+        guard let filename = filename?.description else { return .init() }
         if Self.isQuotable(filename) {
             do throws(IETF.RFC.`2183`.Filename.Error) {
                 return .init(filename: try .init(filename))
@@ -156,9 +154,7 @@ extension Email.Body {
         return .init(extensionParameters: extended)
     }
 
-    // swift-linter:disable:next raw concept
-    // REASON: the attachment's name on its way into the header; see Email.Attachment.filename.
-    private static func isQuotable(_ filename: String) -> Bool {
+    private static func isQuotable(_ filename: some StringProtocol) -> Bool {
         filename.utf8.count <= 60
             && filename.utf8.allSatisfy { (0x20...0x7E).contains($0) }
             && !zip(filename.utf8, filename.utf8.dropFirst()).contains { $0 == UInt8(ascii: "=") && $1 == UInt8(ascii: "?") }

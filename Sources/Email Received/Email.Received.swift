@@ -254,7 +254,7 @@
                 guard Self.isAttachment(leaf), let content = leaf.content else { return }
                 attachments.append(
                     .init(
-                        filename: Self.filename(leaf),
+                        filename: Self.filename(leaf).map { Email.Attachment.Filename($0) },
                         type: leaf.contentType,
                         content: content,
                         identifier: Self.identifier(leaf)
