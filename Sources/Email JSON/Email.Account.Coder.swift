@@ -5,11 +5,13 @@
 
     extension Email.Account {
         @frozen
-        public struct Coder: Sendable {
+        public struct Coder {
             @inlinable
             public init() {}
         }
     }
+
+    extension Email.Account.Coder: Hashable {}
 
     extension Email.Account.Coder: JSON.Coding {
         @inlinable
