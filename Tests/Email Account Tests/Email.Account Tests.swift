@@ -1,5 +1,6 @@
 import Email
 import Email_Account
+import IETF_RFC_6531
 import Testing
 
 enum `Email.Account Tests` {}
@@ -93,5 +94,27 @@ extension `Email.Account Tests`.Test.`Edge Case` {
     @Test(arguments: ["<a@münchen.de>", "<a@b.com>", "n<a@b.com>"])
     func `angle brackets are still refused`(text: String) {
         #expect(throws: Email.Account.Error.displayName) { try Email.Account(text) }
+    }
+}
+
+extension `Email.Account Tests`.Test.Unit {
+    @Test
+    func `each refusal says what an account is`() {
+        #expect(
+            [Email.Account.Error.length(255), .byte, .address(.missingAtSign), .displayName].map(\.description) == [
+                "An account holds at most 254 bytes, not 255",
+                "An account holds no control byte and no space",
+                "Not a valid email address: Email address must contain @",
+                "An account is the bare address, without a display name or angle brackets",
+            ]
+        )
+    }
+
+    @Test
+    func `a Unicode domain counts in its ASCII form, which can be too long`() {
+        let address = String(repeating: "a", count: 20) + "@" + String(repeating: "ü.", count: 30) + "com"
+
+        #expect(address.utf8.count == 114)
+        #expect(throws: Email.Account.Error.length(264)) { try Email.Account(address) }
     }
 }

@@ -18,10 +18,49 @@
             ("bill@allowed.example, person@other.example", ["bill@allowed.example", "person@other.example"]),
             ("<bill@allowed.example> trailing", []),
             ("=?UTF-8?Q?=3Cbill=40allowed.example=3E?= <person@other.example>", ["person@other.example"]),
+            ("a@x.example (one (two) three)", ["a@x.example"]),
+            (#""A \" <b@x.example>" <a@x.example>"#, ["a@x.example"]),
+            (#""a>b"@x.example"#, []),
+            ("  < a@x.example >  ", ["a@x.example"]),
+            ("Team: a@x.example,, <b@x.example> ;", ["a@x.example", "b@x.example"]),
+            ("Team: a@x.example;, b@x.example", ["a@x.example", "b@x.example"]),
+            ("Team: a@x.example; ", ["a@x.example"]),
+            ("A@MÜNCHEN.example", ["a@münchen.example"]),
+            (#""a, b"@x.example"#, [#""a, b"@x.example"#]),
         ])
         func `only syntactic mailbox addresses are returned`(_ header: String, _ expected: [String]) {
             let message = Email.Received([Byte](utf8: "From: \(header)\r\n\r\nbody"))
             #expect(message.addresses("From") == expected)
+        }
+        @Test(arguments: [
+            "a@x.example,, b@x.example",
+            "a@x.example,",
+            "<<a@x.example>>",
+            "<a@x.example> <b@x.example>",
+            "a@x.example>",
+            "<a@x.example",
+            "<>",
+            "a@x.example (one",
+            #""a@x.example"#,
+            "a@x.example;",
+            "Team: a@x.example",
+            "Team: Inner: a@x.example;;",
+            ": a@x.example;",
+            "<b@x.example>: a@x.example;",
+            "Team: nobody;",
+            "Team: <>;",
+            "Team: a@x.example; b@x.example",
+            "Team: a@x.example; <b@x.example>",
+            "Team: a@x.example; b@x.example, c@x.example",
+            "Team: a@x.example; Other: b@x.example;",
+        ])
+        func `a list that breaks the grammar names nobody`(_ header: String) {
+            let message = Email.Received([Byte](utf8: "From: \(header)\r\n\r\nbody"))
+            #expect(message.addresses("From") == [])
+        }
+        @Test func `a header is found whatever its case, and another header does not count`() {
+            let message = Email.Received([Byte](utf8: "FROM: a@x.example\r\nTo: b@x.example\r\n\r\nbody"))
+            #expect(message.addresses("from") == ["a@x.example"])
         }
         @Test func `an escaped parenthesis does not close a comment`() {
             let message = Email.Received([Byte](utf8: "From: person@other.example (a \\) b)\r\n\r\nbody"))

@@ -3,6 +3,7 @@
     import Email_Received
     import Email
     import IETF_RFC_2045
+    import IETF_RFC_5322
     import Testing
 
     enum `Email.Received Tests` {}
@@ -260,6 +261,79 @@
             ])
 
             #expect(message.attachments.map(\.filename) == ["ok.pdf"])
+        }
+
+        @Test
+        func `the text is the first plain part that is no attachment, not the HTML before it`() {
+            let message = `Email.Received Tests`.Test.message([
+                "Content-Type: multipart/mixed; boundary=m",
+                "",
+                "--m",
+                "Content-Type: text/html",
+                "",
+                "<p>a</p>",
+                "--m",
+                "Content-Type: text/plain",
+                "Content-Disposition: attachment \t; filename=a.txt",
+                "",
+                "file",
+                "--m",
+                "Content-Type: text/plain",
+                "",
+                "letter",
+                "--m--",
+            ])
+
+            #expect(message.text == "letter")
+            #expect(message.html == "<p>a</p>")
+            #expect(message.attachments.map(\.filename) == ["a.txt"])
+        }
+
+        @Test
+        func `the identifier of a shown part is kept, of an attached or malformed one is not`() {
+            let message = `Email.Received Tests`.Test.message([
+                "Content-Type: multipart/related; boundary=m",
+                "",
+                "--m",
+                "Content-Type: image/png",
+                "Content-ID: <a@example.com>",
+                "",
+                "x",
+                "--m",
+                "Content-Type: image/png",
+                "Content-Disposition: attachment",
+                "Content-ID: <b@example.com>",
+                "",
+                "x",
+                "--m",
+                "Content-Type: image/png",
+                "Content-ID: none",
+                "",
+                "x",
+                "--m--",
+            ])
+
+            #expect(message.attachments.map(\.identifier?.description) == ["<a@example.com>", nil, nil])
+        }
+
+        @Test
+        func `a disposition that is no token and a name that does not decode are as if absent`() {
+            let message = `Email.Received Tests`.Test.message([
+                "Content-Type: application/pdf",
+                "Content-Disposition: a b; filename*=utf-8''%ZZ",
+                "",
+                "x",
+            ])
+
+            #expect(message.attachments.map(\.filename) == [nil])
+        }
+
+        @Test
+        func `a named plain text without a disposition is the letter`() {
+            let message = `Email.Received Tests`.Test.message(["Content-Type: text/plain; name=a.txt", "", "letter"])
+
+            #expect(message.text == "letter")
+            #expect(message.attachments.isEmpty)
         }
     }
 #endif

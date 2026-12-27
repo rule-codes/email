@@ -55,4 +55,32 @@ struct `Codable Tests` {
 
         #expect(decoded == body)
     }
+
+    @Test
+    func `the optional addresses are written when given, and read when missing or null`() throws {
+        let plain = try Email(
+            to: [try Email.Address("to@example.com")],
+            from: try Email.Address("from@example.com"),
+            date: .init(secondsSinceEpoch: 0),
+            subject: "s",
+            body: "x"
+        )
+        let full = try Email(
+            to: plain.to,
+            from: plain.from,
+            replyTo: try Email.Address("reply@example.com"),
+            cc: [try Email.Address("cc@example.com")],
+            bcc: [try Email.Address("bcc@example.com")],
+            date: plain.date,
+            subject: plain.subject,
+            body: plain.body
+        )
+        let text = String(decoding: try JSONEncoder().encode(plain), as: UTF8.self)
+        let null = #"{"replyTo":null,"cc":null,"bcc":null,"# + text.dropFirst()
+
+        #expect(["replyTo", "\"cc\"", "bcc"].allSatisfy { !text.contains($0) })
+        #expect(try JSONDecoder().decode(Email.self, from: Data(text.utf8)) == plain)
+        #expect(try JSONDecoder().decode(Email.self, from: Data(null.utf8)) == plain)
+        #expect(try JSONDecoder().decode(Email.self, from: try JSONEncoder().encode(full)) == full)
+    }
 }

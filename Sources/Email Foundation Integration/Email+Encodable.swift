@@ -24,9 +24,9 @@ extension Email: Encodable, Decodable {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(to, forKey: .to)
         try container.encode(from, forKey: .from)
-        try container.encodeIfPresent(replyTo, forKey: .replyTo)
-        try container.encodeIfPresent(cc, forKey: .cc)
-        try container.encodeIfPresent(bcc, forKey: .bcc)
+        if let replyTo { try container.encode(replyTo, forKey: .replyTo) }
+        if let cc { try container.encode(cc, forKey: .cc) }
+        if let bcc { try container.encode(bcc, forKey: .bcc) }
         try container.encode(date, forKey: .date)
         try container.encode(subject, forKey: .subject)
         try container.encode(body, forKey: .body)

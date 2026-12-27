@@ -1,0 +1,114 @@
+[
+  {
+    "place": "Sources/Email Foundation Integration/Email+Encodable.swift init unseen",
+    "digest": "813a16f732266e96-11d21feffbfc0b7e",
+    "claim": "safe",
+    "reason": "`decodeIfPresent(_:forKey:)` states no precondition: it takes every type and key and answers with a value, nil or an error. `init(from:)` hands over a type that is Decodable and a case of its own `CodingKeys`, here `replyTo`.",
+    "writer": 9940
+  },
+  {
+    "place": "Sources/Email Foundation Integration/Email+Encodable.swift init unseen",
+    "digest": "8a6d6a0a90ec2919-11d21feffbfc0b7e",
+    "claim": "safe",
+    "reason": "`decodeIfPresent(_:forKey:)` states no precondition: it takes every type and key and answers with a value, nil or an error. `init(from:)` hands over a type that is Decodable and a case of its own `CodingKeys`, here `cc`.",
+    "writer": 9940
+  },
+  {
+    "place": "Sources/Email Foundation Integration/Email+Encodable.swift init unseen",
+    "digest": "ed76c548f1f21e08-11d21feffbfc0b7e",
+    "claim": "safe",
+    "reason": "`decodeIfPresent(_:forKey:)` states no precondition: it takes every type and key and answers with a value, nil or an error. `init(from:)` hands over a type that is Decodable and a case of its own `CodingKeys`, here `bcc`.",
+    "writer": 9940
+  },
+  {
+    "place": "Sources/Email Received/Email.Received.swift mailboxes arithmetic",
+    "digest": "403925fef81d1c40-893ed78c86524bea",
+    "claim": "safe",
+    "reason": "comments starts at 0 in this function and rises by at most 1 for each character of `raw`, the text the `for` loop walks. A text in memory has fewer characters than Int.max, so the sum fits.",
+    "writer": 9940
+  },
+  {
+    "place": "Sources/Email Received/Email.Received.swift undecodableAttachmentCount arithmetic",
+    "digest": "c6e5546dac1ffb5a-eb75cbdffaa14997",
+    "claim": "safe",
+    "reason": "count starts at 0 in this getter and rises by 1 for each leaf that forEachLeaf(of:_:) hands over. forEachLeaf calls its closure once for each discrete part of an entity that is held in memory, and there are fewer of those than Int.max.",
+    "writer": 9940
+  },
+  {
+    "place": "Sources/Email/Email.Body.swift Email.Body.contentType unrun",
+    "digest": "dffeb4d95fd6dd6e",
+    "claim": "unreachable",
+    "reason": "The type is the literal `text`, the subtype is the literal `plain` or `html` of `contentType`, and every checked initializer of IETF.RFC.2045.Charset takes ASCII only, which is all that ContentType.init asks of a parameter. Only a charset made with `Charset.init(__unchecked:rawValue:)`, which breaks its own promise, gets here. The initializer throws by its signature, so the compiler asks for the catch.",
+    "writer": 9940
+  },
+  {
+    "place": "Sources/Email/Email.Body.validate.swift Email.Body.related unrun",
+    "digest": "11a6d48f5923f063",
+    "claim": "unreachable",
+    "reason": "Related.init throws for a root part without a content type, a `start` that is not found, and a multipart without parts or with a parameter that no header can hold. Here `root` is always `.html`, whose part `part(_:)` gives the type `.textHTMLUTF8`; no `start` is handed over; the root itself is a part; and the one parameter is `text/html`. The compiler asks for the catch.",
+    "writer": 9940
+  },
+  {
+    "place": "Sources/Email/Email.Body.validate.swift Email.Body.multipart unrun",
+    "digest": "3a3d7bf68518ae1f",
+    "claim": "unreachable",
+    "reason": "Multipart.init throws for no parts and for a bad additional parameter. No parameter is handed over, and both callers, in Email.Body.init(text:html:attachments:), hand over a list that starts with a part: `[part(.text(text)), part(rich)]` and `[part(content)]`. The compiler asks for the catch.",
+    "writer": 9940
+  },
+  {
+    "place": "Sources/Email/Email.Body.validate.swift Email.Body.part unrun",
+    "digest": "12fe27e0ec6f3de0",
+    "claim": "unreachable",
+    "reason": "Multipart.contentType throws only for a subtype that is no media type name. The multiparts that reach this private function are made by `related(_:_:)` and `multipart(_:_:)` of this file, with the subtypes `.related` and `.alternative`; both are names. The compiler asks for the catch.",
+    "writer": 9940
+  },
+  {
+    "place": "Sources/Email/Email.Body.validate.swift Email.Body.part unrun",
+    "digest": "1a05cc57eff69d18",
+    "claim": "unreachable",
+    "reason": "Message.ID.description is `<`, a local part, `@`, a domain and `>`: the local part is written as a dot-atom or as a quoted string of which only TAB and 0x20 to 0x7E are written, and the domain holds visible ASCII only. Header.Value.init takes each such text. It throws by its signature, so the compiler asks for the catch.",
+    "writer": 9940
+  },
+  {
+    "place": "Sources/Email/Email.Body.validate.swift Email.Body.parameters unrun",
+    "digest": "2d11f6041cd4e3c6",
+    "claim": "unreachable",
+    "reason": "IETF.RFC.2231.Parameter.attributes writes the literal name `filename` with `*` and digits, which is a token, and a value of `UTF-8''`, attribute characters and percent-encoded octets, which is visible ASCII. ParameterName and ParameterValue take each of these. Their initializers return an optional, so the compiler asks for the else.",
+    "writer": 9940
+  },
+  {
+    "place": "Sources/Email/Email.swift Email.init unrun",
+    "digest": "b3a15f3f35bfcbff",
+    "claim": "unreachable",
+    "reason": "Multipart.alternative(textContent:htmlContent:) throws only what Multipart.init throws: for no parts and for a bad additional parameter. It hands over two parts and no parameter. It throws by its signature, so the compiler asks for the catch.",
+    "writer": 9940
+  },
+  {
+    "place": "Sources/Email/IETF.RFC.5322.Message.swift IETF.RFC.`5322`.Message.init unrun",
+    "digest": "549c50cd60937b26",
+    "claim": "unreachable",
+    "reason": "Destination.init throws only for an address list that is there and empty, and `list(_:)` of this file gives nil in place of an empty list. The initializer throws by its signature, so the compiler asks for the catch.",
+    "writer": 9940
+  },
+  {
+    "place": "Sources/Email/IETF.RFC.5322.Message.swift IETF.RFC.`5322`.Message.init unrun",
+    "digest": "34d04a548eb330f1",
+    "claim": "unreachable",
+    "reason": "The three values are `1.0` of MIMEVersion.current, the text of email.body.contentType and the name of a transfer encoding. Header.Value.init refuses control characters and what is not ASCII. A content type holds names, a charset and a boundary, whose checked initializers take tokens or boundary characters, and additional parameters, of which Multipart.init takes 0x20 to 0x7E only. Only a value made with an `__unchecked` initializer gets here. The compiler asks for the catch.",
+    "writer": 9940
+  },
+  {
+    "place": "Sources/Email Received/Email.Received.Decoding.swift Email.Received.Decoding.mayHoldEncodedWord comparison",
+    "digest": "7eb2bb9974706ac7",
+    "claim": "unnoticeable",
+    "reason": "The function only spares a value without an encoded word the search for one. An encoded word is `=?`, a charset that is a token, so not empty and without `=`, and `?`: the last character of the charset with that `?` is the pair the changed line looks for, so each value with an encoded word is still searched. In a value without one, IETF.RFC.2047.Text finds one stretch of text with all octets, and `header(_:)` gives raw(value) for it, the same as without the search. Only the time differs.",
+    "writer": 9940
+  },
+  {
+    "place": "Sources/Email/Email.Body.swift Email.Body.headers unrun",
+    "digest": "dafc543d0a5a0374",
+    "claim": "unreachable",
+    "reason": "The two values are the text of `contentType` and the name of a transfer encoding. Header.Value.init refuses control characters and what is not ASCII. A content type holds names, a charset and a boundary, whose checked initializers take tokens or boundary characters, and additional parameters, of which Multipart.init takes 0x20 to 0x7E only. Only a value made with an `__unchecked` initializer gets here. The compiler asks for the catch.",
+    "writer": 9940
+  }
+]

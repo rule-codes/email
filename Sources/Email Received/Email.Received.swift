@@ -53,8 +53,10 @@
             (0x41...0x5A).contains(unit) ? unit + 0x20 : unit
         }
 
-        private static func mailbox(_ field: String) -> String? {
-            guard let address = address(field), address.contains("@"), !address.contains("<"), !address.contains(">") else { return nil }
+        private static func mailbox(_ field: String, route: String?) -> String? {
+            guard route == nil || isBlank(field) else { return nil }
+            let address = trimmed(route ?? field)
+            guard !address.contains("<"), !address.contains(">") else { return nil }
             do throws(IETF.RFC.`6531`.Mailbox.Error) {
                 let mailbox = try IETF.RFC.`6531`.Mailbox(address)
                 return (address.utf8.allSatisfy { $0 < 0x80 } ? mailbox.address : address).lowercased()
@@ -66,6 +68,7 @@
         private static func mailboxes(_ raw: String) -> [String]? {
             var addresses: [String] = []
             var field = ""
+            var route: String?
             var quoted = false
             var escaped = false
             var comments = 0
@@ -84,12 +87,15 @@
                     continue
                 }
                 if comments > 0 {
-                    if character == "(" { comments += 1 }
-                    if character == ")" { comments -= 1 }
+                    if character == "(" {
+                        comments += 1
+                    } else if character == ")" {
+                        comments -= 1
+                    }
                     continue
                 }
                 if character == "\"" {
-                    quoted.toggle()
+                    quoted = !quoted
                     field.append(character)
                     continue
                 }
@@ -99,45 +105,52 @@
                         continue
                     }
                     if character == "<" {
-                        guard !angle else { return nil }
+                        guard !angle, route == nil else { return nil }
                         angle = true
+                        field = ""
+                        continue
                     }
                     if character == ">" {
                         guard angle else { return nil }
                         angle = false
+                        route = field
+                        field = ""
+                        continue
                     }
                     if character == ",", !angle {
-                        if !(closed || group) || !isBlank(field) {
-                            guard !closed, let address = mailbox(field) else { return nil }
+                        if !(closed || group) || route != nil || !isBlank(field) {
+                            guard !closed, let address = mailbox(field, route: route) else { return nil }
                             addresses.append(address)
                         }
                         closed = false
                         field = ""
+                        route = nil
                         continue
                     }
                     if character == ":", !angle {
-                        guard !group, !closed, !isBlank(field) else { return nil }
+                        guard !group, !closed, route == nil, !isBlank(field) else { return nil }
                         group = true
                         field = ""
                         continue
                     }
                     if character == ";", !angle {
                         guard group else { return nil }
-                        if !isBlank(field) {
-                            guard let address = mailbox(field) else { return nil }
+                        if route != nil || !isBlank(field) {
+                            guard let address = mailbox(field, route: route) else { return nil }
                             addresses.append(address)
                         }
                         group = false
                         closed = true
                         field = ""
+                        route = nil
                         continue
                     }
                 }
                 field.append(character)
             }
-            guard !quoted, !escaped, comments == 0, !angle, !group else { return nil }
-            if closed { return isBlank(field) ? addresses : nil }
-            guard let address = mailbox(field) else { return nil }
+            guard !quoted, comments == 0, !angle, !group else { return nil }
+            if closed { return route == nil && isBlank(field) ? addresses : nil }
+            guard let address = mailbox(field, route: route) else { return nil }
             addresses.append(address)
             return addresses
         }
@@ -146,47 +159,10 @@
             field.allSatisfy(\.isWhitespace)
         }
 
-        private static func address(_ field: String) -> String? {
-            var quoted = false
-            var escaped = false
-            var opening: String.Index?
-            var closing: String.Index?
-            for index in field.indices {
-                let character = field[index]
-                if escaped {
-                    escaped = false
-                    continue
-                }
-                if character == "\\", quoted {
-                    escaped = true
-                    continue
-                }
-                if character == "\"" {
-                    quoted.toggle()
-                    continue
-                }
-                if !quoted {
-                    if character == "<" {
-                        guard opening == nil else { return nil }
-                        opening = index
-                    }
-                    if character == ">" {
-                        guard closing == nil else { return nil }
-                        closing = index
-                    }
-                }
-            }
-            var value: Substring
-            if let opening, let closing {
-                guard opening < closing, field[field.index(after: closing)...].allSatisfy(\.isWhitespace) else { return nil }
-                value = field[field.index(after: opening)..<closing]
-            } else {
-                guard opening == nil, closing == nil else { return nil }
-                value = Substring(field)
-            }
-            value = value.drop(while: \.isWhitespace)
-            while value.last?.isWhitespace == true { value.removeLast() }
-            return String(value)
+        private static func trimmed(_ text: String) -> String {
+            var text = text.drop(while: \.isWhitespace)
+            while text.last?.isWhitespace == true { _ = text.popLast() }
+            return String(text)
         }
     }
 
@@ -276,7 +252,7 @@
         static func disposition(_ leaf: IETF.RFC.`2046`.Entity) -> IETF.RFC.`2183`.DispositionType? {
             leaf["Content-Disposition"].flatMap { value in
                 var type = value.prefix { $0.bitPattern != 0x3B }
-                while type.last?.bitPattern == 0x20 || type.last?.bitPattern == 0x09 { type.removeLast() }
+                while type.last?.bitPattern == 0x20 || type.last?.bitPattern == 0x09 { _ = type.popLast() }
                 do throws(IETF.RFC.`2183`.DispositionType.Error) {
                     return try IETF.RFC.`2183`.DispositionType(ascii: type)
                 } catch {

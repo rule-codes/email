@@ -34,7 +34,8 @@ extension IETF.RFC.`5322`.Message {
             if let supplied = email.additionalHeaders[.messageId] {
                 messageId = try IETF.RFC.`5322`.Message.ID(supplied.rawValue)
             } else {
-                let randomBytes = (0..<16).map { _ in Byte(bitPattern: UInt8.random(in: 0...255)) }
+                var generator = SystemRandomNumberGenerator()
+                let randomBytes = (0..<16).map { _ in Byte(bitPattern: UInt8(truncatingIfNeeded: generator.next())) }
                 let hexBytes: [ASCII.Code] = IETF.RFC.`4648`.Base16.encode(randomBytes, case: .lower)
                 let uniqueId = String(decoding: hexBytes.lazy.map(\.underlying), as: UTF8.self)
                 messageId = try IETF.RFC.`5322`.Message.ID(uniqueId: uniqueId, domain: from.domain)
@@ -177,7 +178,7 @@ extension IETF.RFC.`5322`.Message {
     ) throws(Email.Conversion.Error) -> [IETF.RFC.`5322`.Phrase.List] {
         var keywords: [IETF.RFC.`5322`.Phrase.List] = []
         for value in try Self.values(.keywords, of: headers) {
-            var input = [Byte](value.utf8.lazy.map(Byte.init(bitPattern:)))[...]
+            var input = ArraySlice<Byte>(value.utf8.lazy.map(Byte.init(bitPattern:)))
             let list: IETF.RFC.`5322`.Phrase.List
             do throws(IETF.RFC.`5322`.Token.Error) {
                 list = try .read(&input)

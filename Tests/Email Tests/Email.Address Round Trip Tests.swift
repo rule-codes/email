@@ -1,4 +1,5 @@
 import IETF_RFC_1123
+import IETF_RFC_2822
 import IETF_RFC_5321
 import IETF_RFC_5322
 import IETF_RFC_6531
@@ -81,5 +82,31 @@ struct `Interchange Tests` {
         #expect(read.displayName == "x <y@z.com>")
         #expect(written.rfc5322.map(\.description) == written.description)
         #expect(try written.rfc5322.map { try IETF.RFC.`5322`.Mailbox($0.description).address } == "a@b.com")
+    }
+}
+
+extension `Interchange Tests` {
+
+    @Test
+    func `an address of another standard that RFC 6531 does not hold is refused`() throws {
+        let empty = try IETF.RFC.`5321`.EmailAddress(localPart: .init("\"\""), domain: .init("example.com"))
+        let long = try IETF.RFC.`5322`.Mailbox(
+            localPart: .init(String(repeating: "a", count: 65)),
+            domain: IETF.RFC.`1123`.Domain("example.com")
+        )
+        let literal = try IETF.RFC.`2822`.AddrSpec(localPart: "a", domain: .init("[192.0.2.1]"))
+
+        #expect(throws: Email.Address.Error.rfc6531(.invalidLocalPart(.invalidQuotedString("\"\"")))) {
+            try Email.Address(rfc5321: empty)
+        }
+        #expect(throws: Email.Address.Error.rfc6531(.invalidLocalPart(.tooLong(65)))) {
+            try Email.Address(rfc5322: long)
+        }
+        #expect {
+            try Email.Address(literal)
+        } throws: { error in
+            guard case .rfc6531(.invalidDomain) = error as? Email.Address.Error else { return false }
+            return true
+        }
     }
 }

@@ -241,9 +241,45 @@ struct `Conversion Tests` {
     }
 
     @Test
+    func `an email to nobody is refused`() throws {
+        #expect(throws: Email.Error.emptyRecipients) {
+            try Email(
+                to: [],
+                from: try Email.Address("from@example.com"),
+                date: .init(secondsSinceEpoch: 0),
+                subject: "s",
+                body: "x"
+            )
+        }
+    }
+
+    @Test
+    func `an empty copy list is neither described nor written`() throws {
+        let email = try Email(
+            to: [try Email.Address("to@example.com")],
+            from: try Email.Address("from@example.com"),
+            cc: [],
+            bcc: [],
+            date: .init(secondsSinceEpoch: 0),
+            subject: "s",
+            body: "x"
+        )
+        let message = try IETF.RFC.`5322`.Message(from: email)
+
+        #expect(email.debugDescription == "From: from@example.com To: to@example.com Subject: \"s\"")
+        #expect(message.destination.cc == nil)
+        #expect(message.destination.bcc == nil)
+    }
+
+    @Test
     func `errors describe what failed`() throws {
-        #expect(Email.Error.emptyRecipients.description.contains("at least one recipient"))
-        #expect(Email.Error.multipart(.emptyParts).description.hasPrefix("Failed to construct multipart body"))
+        #expect(
+            [Email.Error.emptyRecipients, .multipart(.emptyParts), .statedHeader(.subject)].map(\.description) == [
+                "Email must have at least one recipient in the 'to' field",
+                "Failed to construct multipart body: Multipart message must contain at least one body part",
+                "The email states Subject itself; it is not an additional header",
+            ]
+        )
         #expect(
             Email.Address.Error.rfc6531(.missingAtSign).description
                 .hasPrefix("Not representable as an RFC 6531 mailbox: ")

@@ -14,27 +14,19 @@ extension Email.Body {
         attachments: [Email.Attachment]
     ) throws(Error) {
         try Self.validate(attachments, html: html)
-        guard text != nil || html != nil else { throw .empty }
 
-        let shown = attachments.filter { $0.identifier != nil }
-        let listed = attachments.filter { $0.identifier == nil }
-
-        let rich: Self? =
-            if let html {
-                if shown.isEmpty { .html(html) } else { try Self.related(.html(html), shown) }
-            } else {
-                nil
-            }
         let content: Self
-        switch (text, rich) {
-        case (let text?, let rich?):
-            content = .multipart(try Self.multipart(.alternative, [try Self.part(.text(text)), try Self.part(rich)]))
+        switch (text, html) {
+        case (let text?, let html?):
+            let parts = [try Self.part(.text(text)), try Self.part(try Self.rich(html, attachments))]
+            content = .multipart(try Self.multipart(.alternative, parts))
 
         case (let text?, nil): content = .text(text)
-        case (nil, let rich?): content = rich
+        case (nil, let html?): content = try Self.rich(html, attachments)
         case (nil, nil): throw .empty
         }
 
+        let listed = attachments.filter { $0.identifier == nil }
         guard !listed.isEmpty else {
             self = content
             return
@@ -60,6 +52,11 @@ extension Email.Body {
                 throw .unnamedText(attachment.type)
             }
         }
+    }
+
+    private static func rich(_ html: String, _ attachments: [Email.Attachment]) throws(Error) -> Self {
+        let shown = attachments.filter { $0.identifier != nil }
+        return shown.isEmpty ? .html(html) : try Self.related(.html(html), shown)
     }
 
     private static func related(_ root: Self, _ shown: [Email.Attachment]) throws(Error) -> Self {

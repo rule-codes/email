@@ -198,6 +198,48 @@
         }
 
         @Test
+        func `a shown text without a name is refused, and one with a name is not`() throws {
+            let id = try IETF.RFC.`5322`.Message.ID("<note@example.com>")
+            let unnamed = try `Email.Attachment Tests`.Test.attachment(nil, type: "text", subtype: "plain", identifier: id)
+            let named = try `Email.Attachment Tests`.Test.attachment("a.txt", type: "text", subtype: "csv", identifier: id)
+
+            #expect(throws: Email.Body.Error.unnamedText(unnamed.type)) {
+                try Email.Body(html: "<p></p>", attachments: [unnamed])
+            }
+            #expect(try `Email.Attachment Tests`.Test.read(try Email.Body(html: "<p></p>", attachments: [named])).attachments == [named])
+        }
+
+        @Test
+        func `an attachment without a name reads back without one`() throws {
+            let attachment = try `Email.Attachment Tests`.Test.attachment(nil)
+
+            #expect(try `Email.Attachment Tests`.Test.read(try Email.Body(text: "a", attachments: [attachment])).attachments == [attachment])
+        }
+
+        @Test
+        func `an attachment of several parts is refused`() throws {
+            let several = try `Email.Attachment Tests`.Test.attachment("a", type: "multipart", subtype: "mixed")
+
+            #expect(throws: Email.Body.Error.composite(several.type)) {
+                try Email.Body(text: "a", attachments: [several])
+            }
+        }
+
+        @Test(arguments: [
+            (String(repeating: "a", count: 56) + ".pdf", "filename="),
+            (String(repeating: "a", count: 57) + ".pdf", "filename*"),
+            ("why?.pdf", "filename="),
+            ("a=?.pdf", "filename*"),
+        ])
+        func `a name of up to 60 bytes that reads as no encoded word is written as it is`(name: String, field: String) throws {
+            let attachment = try `Email.Attachment Tests`.Test.attachment(name)
+            let wire = try `Email.Attachment Tests`.Test.wire(try Email.Body(text: "a", attachments: [attachment]))
+
+            #expect(String(decoding: wire.map(\.bitPattern), as: UTF8.self).contains(field))
+            #expect(Email.Received(wire).attachments == [attachment])
+        }
+
+        @Test
         func `a message cannot be an attachment`() throws {
             let message = try `Email.Attachment Tests`.Test.attachment("a.eml", type: "message", subtype: "rfc822")
 

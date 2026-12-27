@@ -75,3 +75,29 @@ extension Email.Body.Reading.Unit {
         #expect(Email.Body.multipart(try .init(subtype: .alternative, parts: [untyped], boundary: try .init("b"))).text(of: "plain") == "Hello")
     }
 }
+
+extension Email.Body.Reading.Unit {
+    @Test(arguments: [
+        Email.Body.text([Byte(bitPattern: 0xE9)], charset: .iso88591),
+        Email.Body.html([Byte(bitPattern: 0xE9)], charset: .iso88591),
+    ])
+    func `a body in a charset that is not read here has no text`(body: Email.Body) {
+        #expect(body.text(of: "plain") == nil)
+        #expect(body.text(of: "html") == nil)
+    }
+
+    @Test
+    func `an alternative of another type or charset is not read as plain text`() throws {
+        let image = IETF.RFC.`2046`.BodyPart(
+            contentType: try .init(type: "application", subtype: "plain"),
+            text: "x"
+        )
+        let latin = IETF.RFC.`2046`.BodyPart(
+            contentType: try .init(type: "text", subtype: "plain", parameters: [.charset: "ISO-8859-1"]),
+            text: "x"
+        )
+
+        #expect(Email.Body.multipart(try .init(subtype: .alternative, parts: [image], boundary: .init("b"))).text(of: "plain") == nil)
+        #expect(Email.Body.multipart(try .init(subtype: .alternative, parts: [latin], boundary: .init("b"))).text(of: "plain") == nil)
+    }
+}

@@ -21,26 +21,10 @@ extension Email.Body {
         get throws(IETF.RFC.`2046`.Multipart.Error) {
             switch self {
             case .text(_, let charset):
-                do throws(IETF.RFC.`2045`.ContentType.Error) {
-                    return try IETF.RFC.`2045`.ContentType(
-                        type: "text",
-                        subtype: "plain",
-                        parameters: [.charset: charset.description]
-                    )
-                } catch {
-                    throw .invalidParameterValue(name: "charset", value: charset.description)
-                }
+                return try Self.contentType("plain", charset: charset)
 
             case .html(_, let charset):
-                do throws(IETF.RFC.`2045`.ContentType.Error) {
-                    return try IETF.RFC.`2045`.ContentType(
-                        type: "text",
-                        subtype: "html",
-                        parameters: [.charset: charset.description]
-                    )
-                } catch {
-                    throw .invalidParameterValue(name: "charset", value: charset.description)
-                }
+                return try Self.contentType("html", charset: charset)
 
             case .multipart(let multipart):
                 return try multipart.contentType
@@ -61,18 +45,25 @@ extension Email.Body {
 
     public var headers: IETF.RFC.`5322`.Headers {
         get throws(IETF.RFC.`2046`.Multipart.Error) {
-            let type = IETF.RFC.`5322`.Header.Value(rawValue: try contentType.description)
-                .map { IETF.RFC.`5322`.Header(name: .contentType, value: $0) }
-            let encoding =
-                transferEncoding
-                .flatMap { IETF.RFC.`5322`.Header.Value(rawValue: $0.description) }
-                .map { IETF.RFC.`5322`.Header(name: .contentTransferEncoding, value: $0) }
-            switch (type, encoding) {
-            case (let type?, let encoding?): return [type, encoding]
-            case (let type?, nil): return [type]
-            case (nil, let encoding?): return [encoding]
-            case (nil, nil): return []
+            let type = try contentType.description
+            do throws(IETF.RFC.`5322`.Header.Value.Error) {
+                let content = IETF.RFC.`5322`.Header(name: .contentType, value: try .init(type))
+                guard let encoding = transferEncoding else { return [content] }
+                return [content, .init(name: .contentTransferEncoding, value: try .init(encoding.description))]
+            } catch {
+                throw .invalidParameterValue(name: "Content-Type", value: type)
             }
+        }
+    }
+
+    private static func contentType(
+        _ subtype: String,
+        charset: IETF.RFC.`2045`.Charset
+    ) throws(IETF.RFC.`2046`.Multipart.Error) -> IETF.RFC.`2045`.ContentType {
+        do throws(IETF.RFC.`2045`.ContentType.Error) {
+            return try .init(type: "text", subtype: subtype, parameters: [.charset: charset.description])
+        } catch {
+            throw .invalidParameterValue(name: "charset", value: charset.description)
         }
     }
 }

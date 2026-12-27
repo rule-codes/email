@@ -139,6 +139,7 @@ let package = Package(
                 .product(name: "IETF RFC 1123", package: "ietf-rfc-1123"),
                 .product(name: "IETF RFC 2045", package: "ietf-rfc-2045"),
                 .product(name: "IETF RFC 2046", package: "ietf-rfc-2046"),
+                .product(name: "IETF RFC 2387", package: "ietf-rfc-2387"),
                 .product(name: "IETF RFC 2822", package: "ietf-rfc-2822"),
                 .product(name: "IETF RFC 5321", package: "ietf-rfc-5321"),
                 .product(name: "IETF RFC 5322", package: "ietf-rfc-5322"),
@@ -173,6 +174,7 @@ let package = Package(
             dependencies: [
                 .target(name: "Email Account"),
                 .target(name: "Email"),
+                .product(name: "IETF RFC 6531", package: "ietf-rfc-6531"),
             ]
         ),
         .testTarget(
