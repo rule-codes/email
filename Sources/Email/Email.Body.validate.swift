@@ -124,7 +124,7 @@ extension Email.Body {
             headers: .init(
                 contentDisposition: .init(
                     type: attachment.identifier == nil ? .attachment : .inline,
-                    parameters: Self.parameters(filename: attachment.filename)
+                    parameters: try Self.parameters(filename: attachment.filename)
                 ),
                 contentType: attachment.type,
                 contentTransferEncoding: .base64,
@@ -134,7 +134,7 @@ extension Email.Body {
         )
     }
 
-    private static func parameters(filename: Email.Attachment.Filename?) -> IETF.RFC.`2183`.Parameters {
+    private static func parameters(filename: Email.Attachment.Filename?) throws(Error) -> IETF.RFC.`2183`.Parameters {
         guard let filename = filename?.description else { return .init() }
         if Self.isQuotable(filename) {
             do throws(IETF.RFC.`2183`.Filename.Error) {
@@ -149,7 +149,10 @@ extension Email.Body {
         )
         var extended: [IETF.RFC.`2183`.ParameterName: IETF.RFC.`2183`.ParameterValue] = [:]
         for attribute in parameter.attributes {
-            extended[.init(__unchecked: (), rawValue: attribute.name)] = .init(__unchecked: (), rawValue: attribute.value)
+            guard let name = IETF.RFC.`2183`.ParameterName(rawValue: attribute.name),
+                let value = IETF.RFC.`2183`.ParameterValue(rawValue: attribute.value)
+            else { throw .multipart(.invalidFormat("\(attribute.name)=\(attribute.value)")) }
+            extended[name] = value
         }
         return .init(extensionParameters: extended)
     }
