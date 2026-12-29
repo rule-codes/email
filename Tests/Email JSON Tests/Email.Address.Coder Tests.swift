@@ -27,7 +27,7 @@
                 let address = try Email.Address("user@example.com")
                 #expect(try Email.Address.serialize(address) == .string("user@example.com"))
                 #expect(try Email.Address.deserialize(.string("user@example.com")) == address)
-                #expect(Email.Address?.serialize(nil) == .null)
+                #expect(try Email.Address?.serialize(nil) == .null)
             }
 
             @Test
