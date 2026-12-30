@@ -1,5 +1,6 @@
 import ASCII
 import Byte
+import Cursor
 import IETF_RFC_2045
 import IETF_RFC_2046
 import IETF_RFC_4648
