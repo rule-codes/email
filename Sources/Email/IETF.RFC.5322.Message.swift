@@ -38,7 +38,7 @@ extension IETF.RFC.`5322`.Message {
                 var generator = SystemRandomNumberGenerator()
                 let randomBytes = (0..<16).map { _ in Byte(bitPattern: UInt8(truncatingIfNeeded: generator.next())) }
                 let hexBytes: [ASCII.Code] = IETF.RFC.`4648`.Base16.encode(randomBytes, case: .lower)
-                let uniqueId = String(decoding: hexBytes.lazy.map(\.underlying), as: UTF8.self)
+                let uniqueId = String(decoding: hexBytes.lazy.map { $0.underlying }, as: UTF8.self)
                 messageId = try IETF.RFC.`5322`.Message.ID(uniqueId: uniqueId, domain: from.domain)
             }
         } catch {
@@ -143,8 +143,8 @@ extension IETF.RFC.`5322`.Message {
         of headers: IETF.RFC.`5322`.Headers
     ) throws(Email.Conversion.Error) -> [String] {
         let values = headers.values(for: name)
-        guard values.allSatisfy(\.isGenerable) else { throw .message(.ungenerableHeader(name)) }
-        return values.map(\.description)
+        guard values.allSatisfy({ $0.isGenerable }) else { throw .message(.ungenerableHeader(name)) }
+        return values.map { $0.description }
     }
 
     private static func sender(

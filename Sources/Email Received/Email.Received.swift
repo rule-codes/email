@@ -42,7 +42,7 @@
     extension Email.Received {
         public func addresses(_ name: String) -> [String] {
             guard entity.fields.count(where: { Self.isSameName($0.name, name) }) == 1, let raw = entity[name] else { return [] }
-            return Self.mailboxes(String(decoding: raw.lazy.map(\.bitPattern), as: UTF8.self)) ?? []
+            return Self.mailboxes(String(decoding: raw.lazy.map { $0.bitPattern }, as: UTF8.self)) ?? []
         }
 
         private static func isSameName(_ name: String, _ other: String) -> Bool {
@@ -156,7 +156,7 @@
         }
 
         private static func isBlank(_ field: String) -> Bool {
-            field.allSatisfy(\.isWhitespace)
+            field.allSatisfy { $0.isWhitespace }
         }
 
         private static func trimmed(_ text: String) -> String {

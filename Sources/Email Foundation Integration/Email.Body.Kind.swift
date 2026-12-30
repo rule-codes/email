@@ -36,12 +36,12 @@ extension Email.Body: Encodable, Decodable {
         switch self {
         case .text(let bytes, let charset):
             try container.encode(Kind.text, forKey: .type)
-            try container.encode(bytes.map(\.bitPattern), forKey: .content)
+            try container.encode(bytes.map { $0.bitPattern }, forKey: .content)
             try container.encode(charset, forKey: .charset)
 
         case .html(let bytes, let charset):
             try container.encode(Kind.html, forKey: .type)
-            try container.encode(bytes.map(\.bitPattern), forKey: .content)
+            try container.encode(bytes.map { $0.bitPattern }, forKey: .content)
             try container.encode(charset, forKey: .charset)
 
         case .multipart(let multipart):

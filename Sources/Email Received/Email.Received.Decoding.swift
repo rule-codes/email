@@ -26,7 +26,7 @@
         }
 
         private static func isUTF8(_ octets: [Byte]) -> Bool {
-            var units = octets.lazy.map(\.bitPattern).makeIterator()
+            var units = octets.lazy.map { $0.bitPattern }.makeIterator()
             var decoder = UTF8()
             while true {
                 switch decoder.decode(&units) {
@@ -58,7 +58,7 @@
             do throws(IETF.RFC.`2047`.EncodedWord.Error) {
                 return text(try word.octets, charset: IETF.RFC.`2231`.Charset(word.charset).name)
             } catch {
-                return String(decoding: word.text.map(\.byte.bitPattern), as: UTF8.self)
+                return String(decoding: word.text.map { $0.byte.bitPattern }, as: UTF8.self)
             }
         }
     }

@@ -88,10 +88,10 @@ extension Email.Body {
     private static func part(_ body: Self) throws(Error) -> IETF.RFC.`2046`.BodyPart {
         switch body {
         case .text(let bytes, _):
-            return .init(contentType: .textPlainUTF8, text: String(decoding: bytes.map(\.bitPattern), as: UTF8.self))
+            return .init(contentType: .textPlainUTF8, text: String(decoding: bytes.map { $0.bitPattern }, as: UTF8.self))
 
         case .html(let bytes, _):
-            return .init(contentType: .textHTMLUTF8, text: String(decoding: bytes.map(\.bitPattern), as: UTF8.self))
+            return .init(contentType: .textHTMLUTF8, text: String(decoding: bytes.map { $0.bitPattern }, as: UTF8.self))
 
         case .multipart(let multipart):
             do throws(IETF.RFC.`2046`.Multipart.Error) {

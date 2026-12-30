@@ -109,11 +109,11 @@ extension Email.Body {
         switch self {
         case .text(let bytes, let charset):
             guard subtype == "plain", Self.readable(charset) else { return nil }
-            return String(decoding: bytes.map(\.bitPattern), as: UTF8.self)
+            return String(decoding: bytes.map { $0.bitPattern }, as: UTF8.self)
 
         case .html(let bytes, let charset):
             guard subtype == "html", Self.readable(charset) else { return nil }
-            return String(decoding: bytes.map(\.bitPattern), as: UTF8.self)
+            return String(decoding: bytes.map { $0.bitPattern }, as: UTF8.self)
 
         case .multipart(let multipart):
             guard multipart.subtype == .alternative else { return nil }

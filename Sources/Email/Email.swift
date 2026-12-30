@@ -126,17 +126,17 @@ extension Email {
 extension Email {
 
     public var debugDescription: String {
-        let recipients = to.map(\.address).joined(separator: ", ")
+        let recipients = to.map { $0.address }.joined(separator: ", ")
         var parts = ["From: \(from.address)", "To: \(recipients)"]
 
         if let replyTo {
             parts.append("Reply-To: \(replyTo.address)")
         }
         if let cc, !cc.isEmpty {
-            parts.append("CC: \(cc.map(\.address).joined(separator: ", "))")
+            parts.append("CC: \(cc.map { $0.address }.joined(separator: ", "))")
         }
         if let bcc, !bcc.isEmpty {
-            parts.append("BCC: \(bcc.map(\.address).joined(separator: ", "))")
+            parts.append("BCC: \(bcc.map { $0.address }.joined(separator: ", "))")
         }
 
         parts.append("Subject: \"\(subject)\"")
