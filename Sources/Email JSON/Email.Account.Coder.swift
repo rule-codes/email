@@ -14,6 +14,10 @@
     extension Email.Account.Coder: Hashable {}
 
     extension Email.Account.Coder: JSON.Coding {
+        public typealias Input = JSON.Span.Stream
+        public typealias Output = Email.Account
+        public typealias Failure = JSON.Error
+
         @inlinable
         public var shape: JSON.Shape { .string }
 
@@ -28,7 +32,7 @@
         }
 
         @inlinable
-        public func serialize(_ output: borrowing Email.Account, into buffer: inout [UInt8]) throws(JSON.Error) {
+        public func serialize(_ output: borrowing Email.Account, into buffer: inout Buffer) throws(JSON.Error) {
             try JSON.String().serialize(output.description, into: &buffer)
         }
     }

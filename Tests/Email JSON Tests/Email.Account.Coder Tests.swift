@@ -1,4 +1,5 @@
 #if JSON
+    import Byte
     import Email
     import Email_Account
     import Email_JSON
@@ -8,8 +9,7 @@
     @Suite struct `Email.Account.Coder Tests` {
         @Test func `an account is its lowercased address as a JSON string, and reads back`() throws {
             let account = try Email.Account("User@Example.com")
-            var bytes: [UInt8] = []
-            try Email.Account.coder.serialize(account, into: &bytes)
+            let bytes: [Byte] = try Email.Account.coder.serialize(account)
             #expect(String(decoding: bytes, as: UTF8.self) == #""user@example.com""#)
             #expect(try Email.Account.coder.parse(#""USER@example.com""#) == account)
             #expect(Email.Account.coder.shape == .string)

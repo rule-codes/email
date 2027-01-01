@@ -33,6 +33,10 @@
     }
 
     extension Email.Address.Coder: JSON.Coding {
+        public typealias Input = JSON.Span.Stream
+        public typealias Output = Email.Address
+        public typealias Failure = JSON.Error
+
         @inlinable
         public var shape: JSON.Shape { .string }
 
@@ -47,7 +51,7 @@
         }
 
         @inlinable
-        public func serialize(_ output: borrowing Email.Address, into buffer: inout [UInt8]) throws(JSON.Error) {
+        public func serialize(_ output: borrowing Email.Address, into buffer: inout Buffer) throws(JSON.Error) {
             try JSON.String().serialize(output.rfc6531.description, into: &buffer)
         }
     }

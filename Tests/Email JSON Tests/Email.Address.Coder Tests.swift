@@ -1,4 +1,5 @@
 #if JSON
+    import Byte
     import Either
     import Email
     import JSON
@@ -13,8 +14,7 @@
         struct Test {
 
             static func text<Value: JSON.Coded>(_ value: Value) throws(JSON.Error) -> String {
-                var bytes: [UInt8] = []
-                try Value.coder.serialize(value, into: &bytes)
+                let bytes: [Byte] = try Value.coder.serialize(value)
                 return String(decoding: bytes, as: UTF8.self)
             }
 
@@ -53,8 +53,7 @@
             func `addresses round-trip inside an array`() throws {
                 let addresses = [try Email.Address("a@example.com"), try Email.Address("b@example.org")]
                 let coder = JSON.Array(Email.Address.coder)
-                var bytes: [UInt8] = []
-                try coder.serialize(addresses, into: &bytes)
+                let bytes: [Byte] = try coder.serialize(addresses)
                 #expect(String(decoding: bytes, as: UTF8.self) == #"["a@example.com","b@example.org"]"#)
                 #expect(try coder.parse(#"["a@example.com","b@example.org"]"#) == addresses)
             }

@@ -185,6 +185,7 @@ let package = Package(
                 .target(name: "Email"),
                 .target(name: "Email Account"),
                 .target(name: "Email JSON"),
+                .product(name: "Byte", package: "byte", condition: .when(traits: ["JSON"])),
                 .product(name: "Either", package: "either", condition: .when(traits: ["JSON"])),
                 .product(name: "JSON", package: "json", condition: .when(traits: ["JSON"])),
                 .product(name: "IETF RFC 6531", package: "ietf-rfc-6531"),
