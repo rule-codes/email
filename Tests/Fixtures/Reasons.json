@@ -1,35 +1,14 @@
 [
   {
-    "place": "Sources/Email Foundation Integration/Email+Encodable.swift init unseen",
-    "digest": "813a16f732266e96-11d21feffbfc0b7e",
-    "claim": "safe",
-    "reason": "`decodeIfPresent(_:forKey:)` states no precondition: it takes every type and key and answers with a value, nil or an error. `init(from:)` hands over a type that is Decodable and a case of its own `CodingKeys`, here `replyTo`.",
-    "writer": 9940
-  },
-  {
-    "place": "Sources/Email Foundation Integration/Email+Encodable.swift init unseen",
-    "digest": "8a6d6a0a90ec2919-11d21feffbfc0b7e",
-    "claim": "safe",
-    "reason": "`decodeIfPresent(_:forKey:)` states no precondition: it takes every type and key and answers with a value, nil or an error. `init(from:)` hands over a type that is Decodable and a case of its own `CodingKeys`, here `cc`.",
-    "writer": 9940
-  },
-  {
-    "place": "Sources/Email Foundation Integration/Email+Encodable.swift init unseen",
-    "digest": "ed76c548f1f21e08-11d21feffbfc0b7e",
-    "claim": "safe",
-    "reason": "`decodeIfPresent(_:forKey:)` states no precondition: it takes every type and key and answers with a value, nil or an error. `init(from:)` hands over a type that is Decodable and a case of its own `CodingKeys`, here `bcc`.",
-    "writer": 9940
-  },
-  {
     "place": "Sources/Email Received/Email.Received.swift mailboxes arithmetic",
-    "digest": "403925fef81d1c40-893ed78c86524bea",
+    "digest": "d839dee352f2b21c-f51e59d4e49465b5",
     "claim": "safe",
     "reason": "comments starts at 0 in this function and rises by at most 1 for each character of `raw`, the text the `for` loop walks. A text in memory has fewer characters than Int.max, so the sum fits.",
     "writer": 9940
   },
   {
     "place": "Sources/Email Received/Email.Received.swift undecodableAttachmentCount arithmetic",
-    "digest": "c6e5546dac1ffb5a-eb75cbdffaa14997",
+    "digest": "f758ee0ad2367d60-37d07e9b5fdfdd5f",
     "claim": "safe",
     "reason": "count starts at 0 in this getter and rises by 1 for each leaf that forEachLeaf(of:_:) hands over. forEachLeaf calls its closure once for each discrete part of an entity that is held in memory, and there are fewer of those than Int.max.",
     "writer": 9940
