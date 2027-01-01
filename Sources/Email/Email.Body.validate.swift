@@ -18,8 +18,14 @@ extension Email.Body {
         let content: Self
         switch (text, html) {
         case (let text?, let html?):
-            let parts = [try Self.part(.text(text)), try Self.part(try Self.rich(html, attachments))]
-            content = .multipart(try Self.multipart(.alternative, parts))
+            content = .multipart(
+                IETF.RFC.`2046`.Multipart(
+                    subtype: .alternative,
+                    first: try Self.part(.text(text)),
+                    rest: [try Self.part(try Self.rich(html, attachments))],
+                    boundary: .random()
+                )
+            )
 
         case (let text?, nil): content = .text(text)
         case (nil, let html?): content = try Self.rich(html, attachments)
@@ -31,11 +37,12 @@ extension Email.Body {
             self = content
             return
         }
-        var parts = [try Self.part(content)]
+        let first = try Self.part(content)
+        var rest: [IETF.RFC.`2046`.BodyPart] = []
         for attachment in listed {
-            parts.append(try Self.part(attachment))
+            rest.append(try Self.part(attachment))
         }
-        self = .multipart(try Self.multipart(.mixed, parts))
+        self = .multipart(IETF.RFC.`2046`.Multipart(subtype: .mixed, first: first, rest: rest, boundary: .random()))
     }
 
     private static func validate(_ attachments: [Email.Attachment], html: String?) throws(Error) {
@@ -71,17 +78,6 @@ extension Email.Body {
             )
         } catch {
             throw .related(error)
-        }
-    }
-
-    private static func multipart(
-        _ subtype: IETF.RFC.`2046`.Multipart.Subtype,
-        _ parts: [IETF.RFC.`2046`.BodyPart]
-    ) throws(Error) -> IETF.RFC.`2046`.Multipart {
-        do throws(IETF.RFC.`2046`.Multipart.Error) {
-            return try IETF.RFC.`2046`.Multipart(subtype: subtype, parts: parts, boundary: .random())
-        } catch {
-            throw .multipart(error)
         }
     }
 

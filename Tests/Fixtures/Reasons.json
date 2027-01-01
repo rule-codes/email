@@ -49,18 +49,11 @@
     "writer": 9940
   },
   {
-    "place": "Sources/Email/Email.Body.validate.swift Email.Body.multipart unrun",
-    "digest": "3a3d7bf68518ae1f",
-    "claim": "unreachable",
-    "reason": "Multipart.init throws for no parts and for a bad additional parameter. No parameter is handed over, and both callers, in Email.Body.init(text:html:attachments:), hand over a list that starts with a part: `[part(.text(text)), part(rich)]` and `[part(content)]`. The compiler asks for the catch.",
-    "writer": 9940
-  },
-  {
     "place": "Sources/Email/Email.Body.validate.swift Email.Body.part unrun",
-    "digest": "12fe27e0ec6f3de0",
+    "digest": "b8d38fe3b2906d23",
     "claim": "unreachable",
-    "reason": "Multipart.contentType throws only for a subtype that is no media type name. The multiparts that reach this private function are made by `related(_:_:)` and `multipart(_:_:)` of this file, with the subtypes `.related` and `.alternative`; both are names. The compiler asks for the catch.",
-    "writer": 9940
+    "reason": "Multipart.contentType throws only for a subtype that is no media type name. The multiparts that reach this private function are made in this file, by `related(_:_:)` and by `init(text:html:attachments:)`, with the subtypes `.related` and `.alternative`; both are names. The compiler asks for the catch.",
+    "writer": 12554
   },
   {
     "place": "Sources/Email/Email.Body.validate.swift Email.Body.part unrun",
@@ -77,24 +70,10 @@
     "writer": 9940
   },
   {
-    "place": "Sources/Email/Email.swift Email.init unrun",
-    "digest": "b3a15f3f35bfcbff",
-    "claim": "unreachable",
-    "reason": "Multipart.alternative(textContent:htmlContent:) throws only what Multipart.init throws: for no parts and for a bad additional parameter. It hands over two parts and no parameter. It throws by its signature, so the compiler asks for the catch.",
-    "writer": 9940
-  },
-  {
     "place": "Sources/Email/IETF.RFC.5322.Message.swift IETF.RFC.`5322`.Message.init unrun",
-    "digest": "549c50cd60937b26",
+    "digest": "d5c0d97243977ea6",
     "claim": "unreachable",
     "reason": "Destination.init throws only for an address list that is there and empty, and `list(_:)` of this file gives nil in place of an empty list. The initializer throws by its signature, so the compiler asks for the catch.",
-    "writer": 9940
-  },
-  {
-    "place": "Sources/Email/IETF.RFC.5322.Message.swift IETF.RFC.`5322`.Message.init unrun",
-    "digest": "34d04a548eb330f1",
-    "claim": "unreachable",
-    "reason": "The three values are `1.0` of MIMEVersion.current, the text of email.body.contentType and the name of a transfer encoding. Header.Value.init refuses control characters and what is not ASCII. A content type holds names, a charset and a boundary, whose checked initializers take tokens or boundary characters, and additional parameters, of which Multipart.init takes 0x20 to 0x7E only. Only a value made with an `__unchecked` initializer gets here. The compiler asks for the catch.",
     "writer": 9940
   },
   {

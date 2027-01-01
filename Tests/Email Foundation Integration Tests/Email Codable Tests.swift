@@ -28,7 +28,7 @@ struct `Codable Tests` {
 
     @Test
     func `A multipart email survives a JSON round trip`() throws {
-        let multipart = try IETF.RFC.`2046`.Multipart.alternative(
+        let multipart = IETF.RFC.`2046`.Multipart.alternative(
             textContent: "Plain text version",
             htmlContent: "<p>HTML version</p>"
         )

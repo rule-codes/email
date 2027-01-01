@@ -56,7 +56,7 @@ struct `Conversion Tests` {
 
     @Test
     func `Convert multipart email to RFC 5322 Message`() throws {
-        let multipart = try IETF.RFC.`2046`.Multipart.alternative(
+        let multipart = IETF.RFC.`2046`.Multipart.alternative(
             textContent: "Plain text version",
             htmlContent: "<p>HTML version</p>"
         )

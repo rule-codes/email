@@ -106,18 +106,12 @@ extension Email {
         date: IETF.RFC.`5322`.DateTime,
         additionalHeaders: IETF.RFC.`5322`.Headers = []
     ) throws(Error) {
-        let multipart: IETF.RFC.`2046`.Multipart
-        do {
-            multipart = try .alternative(textContent: text, htmlContent: html)
-        } catch {
-            throw .multipart(error)
-        }
         try self.init(
             to: to,
             from: from,
             date: date,
             subject: String(subject),
-            body: .multipart(multipart),
+            body: .multipart(.alternative(textContent: text, htmlContent: html)),
             additionalHeaders: additionalHeaders
         )
     }

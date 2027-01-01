@@ -75,31 +75,13 @@ extension IETF.RFC.`5322`.Message {
         ]
         var additionalHeaders = email.additionalHeaders.filter { !lifted.contains($0.name) }
 
-        let contentType: IETF.RFC.`2045`.ContentType
+        if additionalHeaders[.mimeVersion] == nil {
+            additionalHeaders.insert(.init(name: .mimeVersion, value: 1.0), at: 0)
+        }
         do throws(IETF.RFC.`2046`.Multipart.Error) {
-            contentType = try email.body.contentType
+            additionalHeaders += try email.body.headers
         } catch {
             throw .contentType(error)
-        }
-
-        do throws(IETF.RFC.`5322`.Header.Value.Error) {
-            if additionalHeaders[.mimeVersion] == nil {
-                additionalHeaders.insert(try IETF.RFC.`5322`.Header(IETF.RFC.`2045`.MIMEVersion.current), at: 0)
-            }
-            let contentTypeValue = try IETF.RFC.`5322`.Header.Value(
-                contentType.description
-            )
-            additionalHeaders.append(
-                .init(name: .contentType, value: contentTypeValue)
-            )
-            if let encoding = email.body.transferEncoding {
-                let encodingValue = try IETF.RFC.`5322`.Header.Value(encoding.description)
-                additionalHeaders.append(
-                    .init(name: .contentTransferEncoding, value: encodingValue)
-                )
-            }
-        } catch {
-            throw .header(error)
         }
 
         do throws(IETF.RFC.`5322`.Message.Error) {

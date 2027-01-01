@@ -47,7 +47,7 @@ extension Email.Body {
 
             @Test
             func `a multipart body has a type header only`() throws {
-                let body = Email.Body.multipart(try .alternative(textContent: "a", htmlContent: "<p>a</p>"))
+                let body = Email.Body.multipart(.alternative(textContent: "a", htmlContent: "<p>a</p>"))
 
                 #expect(try body.headers.map(\.name) == [.contentType])
             }
@@ -79,7 +79,7 @@ extension Email.Body {
 
         @Test
         func `a multipart body with 8-bit parts declares 8bit`() throws {
-            let body = Email.Body.multipart(try .alternative(textContent: "Grüße", htmlContent: "<p>Grüße</p>"))
+            let body = Email.Body.multipart(.alternative(textContent: "Grüße", htmlContent: "<p>Grüße</p>"))
 
             #expect(body.transferEncoding == .eightBit)
             let header = try #require(Email.Body.Sent.wire(body).split(separator: "\r\n\r\n").first)
@@ -108,7 +108,7 @@ extension Email.Body {
         @Test
         func `a long line in a multipart body is sent quoted-printable`() throws {
             let body = Email.Body.multipart(
-                try .alternative(textContent: String(repeating: "a", count: 1200), htmlContent: "<p>x</p>")
+                .alternative(textContent: String(repeating: "a", count: 1200), htmlContent: "<p>x</p>")
             )
             let wire = try Email.Body.Sent.wire(body)
 

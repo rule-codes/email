@@ -18,7 +18,7 @@ extension Email.Body {
 
             @Test
             func `the alternatives of a multipart body are read by subtype`() throws {
-                let body = Email.Body.multipart(try .alternative(textContent: "Grüße", htmlContent: "<p>日本語</p>"))
+                let body = Email.Body.multipart(.alternative(textContent: "Grüße", htmlContent: "<p>日本語</p>"))
 
                 #expect(body.text(of: "plain") == "Grüße")
                 #expect(body.text(of: "HTML") == "<p>日本語</p>")

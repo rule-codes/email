@@ -55,11 +55,11 @@
 
         private static func mailbox(_ field: String, route: String?) -> String? {
             guard route == nil || isBlank(field) else { return nil }
-            let address = trimmed(route ?? field)
+            let address = trimmed(route ?? field).lowercased()
             guard !address.contains("<"), !address.contains(">") else { return nil }
             do throws(IETF.RFC.`6531`.Mailbox.Error) {
                 let mailbox = try IETF.RFC.`6531`.Mailbox(address)
-                return (address.utf8.allSatisfy { $0 < 0x80 } ? mailbox.address : address).lowercased()
+                return address.utf8.allSatisfy { $0 < 0x80 } ? mailbox.address : address
             } catch {
                 return nil
             }
