@@ -71,7 +71,13 @@ Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; t
 ### Email_JSON
 
 - `Email.Account.Coder` (struct)
+- `Email.Account.Coder.Failure` (typealias)
+- `Email.Account.Coder.Input` (typealias)
+- `Email.Account.Coder.Output` (typealias)
 - `Email.Address.Coder` (struct)
+- `Email.Address.Coder.Failure` (typealias)
+- `Email.Address.Coder.Input` (typealias)
+- `Email.Address.Coder.Output` (typealias)
 
 ### Email_Received
 
